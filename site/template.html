@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="{{DESCRIPTION}}">
+<title>{{TITLE}}</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<header class="top">
+<p class="brand"><a href="index.html">Just In Case</a></p>
+<nav aria-label="Main">
+<ul class="nav">
+{{NAV}}
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+{{CONTENT}}
+</main>
+<footer class="foot">
+<p>Just In Case is free and open source under the MIT licence. This copy of the site is dated {{DATE_LONG}}.</p>
+<ul>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="{{REPO_URL}}">Source code on GitHub</a></li>
+<li><a href="{{REPO_URL}}/security">Report a security problem</a></li>
+</ul>
+</footer>
+</div>
+</body>
+</html>

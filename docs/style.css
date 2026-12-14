@@ -1,0 +1,125 @@
+/* Just In Case, the website: the same calm look as the notebook. A deep green accent, a soft warm
+   background, large type, generous spacing and a visible focus ring. System fonts only; no images,
+   no scripts. Every text colour meets WCAG AA on the backgrounds it sits on (tests/site.test.mjs
+   computes it from the colours below). */
+:root {
+  color-scheme: light;
+  --bg: #f7f2ea;
+  --surface: #fffdf8;
+  --ink: #2a2420;
+  --muted: #5a4f45;
+  --accent: #24584f;
+  --accent-soft: #e8f0eb;
+  --line: #dcd0bf;
+  --focus: #b35900;
+  --warm: #fbf3dc;
+  --warm-line: #8a6d00;
+  --white: #ffffff;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+  --mono: ui-monospace, Menlo, Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+html { font-size: 20px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+  overflow-wrap: break-word;
+}
+.page { max-width: 46rem; margin: 0 auto; padding: 1rem 1.5rem 3rem; }
+main:focus { outline: none; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; color: var(--ink); }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 1.5rem 0 1rem; color: var(--accent); }
+h2 { font-size: 1.6rem; line-height: 1.25; margin: 2.5rem 0 0.5rem; }
+h3 { font-size: 1.2rem; line-height: 1.3; margin: 1.5rem 0 0.35rem; }
+p, li { max-width: 40rem; }
+p { margin: 0.6rem 0; }
+ul, ol { padding-left: 1.5rem; margin: 0.6rem 0; }
+li { margin: 0.45rem 0; }
+.lead { font-size: 1.15rem; }
+.hint { color: var(--muted); }
+a { color: var(--accent); text-decoration: underline; text-underline-offset: 0.2em; text-decoration-thickness: 0.08em; }
+a:hover { text-decoration-thickness: 0.18em; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; border-radius: 4px; }
+code { font-family: var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 0.05rem 0.35rem; overflow-wrap: anywhere; }
+pre { font-family: var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 0.75rem 1rem; white-space: pre-wrap; overflow-wrap: anywhere; margin: 0.75rem 0; }
+pre code { border: 0; padding: 0; background: transparent; }
+.hash { display: block; font-size: 1rem; letter-spacing: 0.04em; padding: 0.5rem 0.75rem; margin: 0.3rem 0; }
+
+/* The skip link: the first thing Tab reaches; out of sight until then. */
+.skip { position: absolute; left: 0.75rem; top: -20rem; z-index: 10; display: inline-flex; align-items: center; min-height: 44px; min-width: 44px;
+  padding: 0.5rem 1rem; background: var(--accent); color: var(--white); font-weight: 700; border-radius: 10px; }
+.skip:focus { top: 0.75rem; }
+
+/* Header, navigation, footer. */
+.top { border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 1rem; }
+.brand { font-family: var(--serif); font-size: 1.4rem; font-weight: 700; margin: 0.5rem 0 0.25rem; }
+.brand a { color: var(--accent); text-decoration: none; display: inline-flex; align-items: center; min-height: 44px; }
+.nav { display: flex; flex-wrap: wrap; gap: 0.25rem 0.5rem; list-style: none; padding: 0; margin: 0; }
+.nav li { margin: 0; max-width: none; }
+.nav a { display: inline-flex; align-items: center; min-height: 44px; padding: 0.3rem 0.8rem; border-radius: 10px; color: var(--ink); font-weight: 700; text-decoration: none; }
+.nav a:hover { background: var(--accent-soft); text-decoration: underline; }
+.nav a[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 0 -4px 0 var(--accent); }
+.foot { border-top: 1px solid var(--line); margin-top: 3rem; padding-top: 1rem; }
+.foot p { margin: 0.4rem 0; }
+.foot ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 1.25rem; padding: 0; margin: 0.4rem 0; }
+.foot li { margin: 0; }
+.foot a { display: inline-flex; align-items: center; min-height: 44px; }
+
+/* Buttons (links that look like buttons) and boxes. */
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 3rem; min-width: 44px; padding: 0.55rem 1.4rem; border-radius: 10px;
+  border: 2px solid var(--accent); background: var(--accent); color: var(--white); font-weight: 700; font-size: 1.1rem; text-decoration: none; text-align: center; }
+.button:hover { text-decoration: underline; }
+.card, .box, .notice, .steps li { overflow-wrap: anywhere; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.25rem; margin: 1.25rem 0; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); }
+.card h2 { margin-top: 0; }
+.facts { margin: 0.75rem 0 0; }
+.facts dt { font-weight: 700; margin-top: 0.6rem; }
+.facts dd { margin: 0; }
+.boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.boxes .box { margin: 0; max-width: none; }
+.box { background: var(--surface); border: 1px solid var(--line); border-top: 6px solid var(--accent); border-radius: 14px; padding: 0.75rem 1.1rem 1rem; }
+.box h3 { margin-top: 0.4rem; }
+.box.warn { background: var(--warm); border-color: #d9c27a; border-top-color: var(--warm-line); }
+.notice { background: var(--warm); border: 1px solid #d9c27a; border-left: 6px solid var(--warm-line); border-radius: 10px; padding: 0.75rem 1.1rem; margin: 1.25rem 0; }
+.route { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 0 10px 10px 0; padding: 0.6rem 1.1rem; margin: 1.25rem 0; }
+.notice p, .route p { margin: 0.3rem 0; }
+.steps { list-style: none; padding: 0; counter-reset: step; }
+.steps li { counter-increment: step; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0.8rem 1.1rem 0.8rem 3.2rem; margin: 0 0 0.75rem; position: relative; max-width: none; }
+.steps li::before { content: counter(step); position: absolute; left: 0.85rem; top: 0.75rem; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--accent); color: var(--white);
+  font-weight: 700; text-align: center; line-height: 1.8rem; }
+.toc { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0 1.25rem; }
+.toc li { margin: 0; }
+.toc a { display: inline-flex; align-items: center; min-height: 44px; }
+
+@media (max-width: 480px) {
+  html { font-size: 18px; }
+  .page { padding: 0.6rem 0.9rem 2.5rem; }
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.45rem; }
+  .button { width: 100%; }
+}
+/* Less motion when the system asks for it: nothing moves or fades. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
+}
+/* Windows high-contrast (forced colours): borders and focus rings stay visible in the system's colours. */
+@media (forced-colors: active) {
+  .card, .box, .notice, .route, .steps li, code, pre, .nav a[aria-current="page"] { border: 2px solid CanvasText; }
+  .button { border: 2px solid ButtonText; }
+  .steps li::before { forced-color-adjust: none; background: CanvasText; color: Canvas; }
+  :focus-visible { outline: 4px solid Highlight; outline-offset: 3px; }
+  .skip:focus { border: 3px solid CanvasText; }
+}
+@media print {
+  html { font-size: 12pt; }
+  body { background: #ffffff; color: #000000; }
+  h1, h2, h3, a, .hint { color: #000000; }
+  .skip, .nav, .button { display: none; }
+  .card, .box, .notice, .route, .steps li { background: #ffffff; border: 1px solid #999999; box-shadow: none; break-inside: avoid; }
+  .page { max-width: none; padding: 0; }
+  a[href^="https://"]::after { content: " (" attr(href) ")"; overflow-wrap: anywhere; }
+}

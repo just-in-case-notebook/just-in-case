@@ -1,0 +1,2385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-j/tftjBLyh87u2sUjLk3ai01/r9weVV5NSwWGtC4OO4='; style-src 'sha256-e64pv6iMiAi9mjYYmcTcGcb7TAj+bUzXrjnrdLMujMI='; img-src blob:; connect-src 'none'; object-src 'none'; frame-src 'none'; worker-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Just In Case</title>
+<style id="jic-style">
+/* Just In Case: calm and warm, for readers who may be older and grieving. One deep accent (a
+   deep green), a soft warm background, large type, generous spacing, soft card borders, and a
+   visible focus ring. Every text colour meets WCAG AA on the backgrounds it sits on. System font
+   stacks only. Printed: plain black on white. */
+:root {
+  color-scheme: light;
+  --bg: #f7f2ea;
+  --surface: #fffdf8;
+  --ink: #2a2420;
+  --muted: #5a4f45;
+  --accent: #24584f;
+  --accent-soft: #e8f0eb;
+  --line: #dcd0bf;
+  --field-line: #7a6b5b;
+  --danger: #9a2a1f;
+  --ok: #2f6a33;
+  --focus: #b35900;
+  --warm: #fbf3dc;
+  --serif: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+  --sans: -apple-system, "Segoe UI", system-ui, Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { font-size: 20px; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--sans);
+  line-height: 1.6;
+}
+main { max-width: 74rem; margin: 0 auto; padding: 1.5rem 1.5rem 4rem; }
+h1, h2, h3 { font-family: var(--serif); font-weight: 700; color: var(--ink); }
+h1 { font-size: 2.1rem; line-height: 1.2; margin: 0.5rem 0 1rem; color: var(--accent); }
+h2 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 0.5rem; }
+h3 { font-size: 1.2rem; line-height: 1.3; margin: 0 0 0.35rem; overflow-wrap: anywhere; }
+p { margin: 0.5rem 0; }
+.lead { font-size: 1.15rem; }
+.hint { color: var(--muted); }
+.intro { color: var(--muted); margin-bottom: 1rem; }
+.error { color: var(--danger); font-weight: 700; }
+.error:empty { display: none; }
+.notice { background: var(--warm); border: 1px solid #d9c27a; border-left: 6px solid #8a6d00; border-radius: 10px; padding: 0.85rem 1.1rem; margin: 1rem 0; }
+.notice p { margin: 0.25rem 0; }
+.route { background: var(--accent-soft); border-left: 6px solid var(--accent); border-radius: 0 10px 10px 0; padding: 0.7rem 1.1rem; margin: 1rem 0; }
+.status { font-weight: 700; color: var(--ok); }
+.saved { color: var(--ok); font-weight: 700; }
+.unsaved { color: var(--danger); font-weight: 700; }
+.field { margin: 1.1rem 0; }
+label { display: block; font-weight: 700; margin-bottom: 0.35rem; }
+.choice { display: flex; align-items: center; gap: 0.7rem; margin: 0.7rem 0; }
+.choice label { margin: 0; font-weight: 400; }
+.choice input { width: 1.6rem; height: 1.6rem; flex: none; margin: 0; accent-color: var(--accent); }
+input[type="text"], input[type="password"], input[type="tel"], input[type="email"], input[type="search"], select, textarea {
+  display: block; width: 100%; font: inherit; font-size: 1.05rem; padding: 0.65rem 0.8rem; min-height: 3rem;
+  border: 2px solid var(--field-line); border-radius: 8px; background: #ffffff; color: var(--ink);
+}
+textarea { resize: vertical; }
+.mono { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; letter-spacing: 0.08em; }
+button {
+  font: inherit; font-size: 1.05rem; font-weight: 700; min-height: 3rem; padding: 0.55rem 1.25rem;
+  border-radius: 10px; border: 2px solid var(--accent); background: var(--surface); color: var(--accent); cursor: pointer;
+}
+button.primary { background: var(--accent); color: #ffffff; }
+button.danger { border-color: var(--danger); color: var(--danger); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:hover:not(:disabled) { text-decoration: underline; }
+:focus-visible { outline: 4px solid var(--focus); outline-offset: 3px; }
+h1:focus, h2:focus { outline: none; }
+h2:focus-visible { outline: 4px solid var(--focus); outline-offset: 4px; border-radius: 4px; }
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+button.small { min-height: 2.75rem; padding: 0.3rem 0.9rem; font-size: 0.95rem; }
+mark { background: #ffe08a; color: var(--ink); padding: 0 0.1em; border-radius: 3px; }
+[hidden] { display: none !important; }
+.secret { overflow-wrap: anywhere; }
+.secret-input { display: flex; gap: 0.6rem; align-items: center; }
+.secret-input input { flex: 1 1 auto; }
+
+/* The main screen: the header, then the menu of the parts beside the page (above it on narrow screens). */
+.top { border-bottom: 1px solid var(--line); padding-bottom: 0.5rem; margin-bottom: 1.5rem; }
+.layout { display: grid; grid-template-columns: 17rem minmax(0, 1fr); gap: 2.5rem; align-items: start; }
+.content { min-width: 0; }
+.menu { position: sticky; top: 1rem; max-height: calc(100vh - 2rem); overflow-y: auto; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 14px; padding: 0.75rem; }
+.menu ul { list-style: none; margin: 0 0 0.75rem; padding: 0; }
+.menu-head { font-family: var(--serif); font-weight: 700; color: var(--muted); margin: 0.4rem 0.5rem 0.3rem; font-size: 0.95rem; }
+.menu-item { display: grid; grid-template-columns: 1.1rem 1fr; column-gap: 0.6rem; width: 100%; text-align: left;
+  border: 0; border-radius: 10px; background: transparent; color: var(--ink); padding: 0.55rem 0.6rem; min-height: 3rem; font-weight: 400; }
+.menu-item:hover:not(:disabled) { background: var(--accent-soft); text-decoration: none; }
+.menu-item[aria-current="page"] { background: var(--accent-soft); box-shadow: inset 4px 0 0 var(--accent); }
+.menu-mark { grid-row: 1 / span 2; align-self: center; width: 1rem; height: 1rem; border-radius: 50%; border: 2px solid var(--field-line); }
+.state-some .menu-mark { background: linear-gradient(90deg, var(--accent) 50%, transparent 50%); border-color: var(--accent); }
+.state-done .menu-mark { background: var(--accent); border-color: var(--accent); }
+.menu-label { font-weight: 700; line-height: 1.3; }
+.menu-state { font-size: 0.85rem; color: var(--muted); line-height: 1.3; }
+
+.search { margin: 0 0 2rem; padding: 1rem 1.25rem; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+.search label { font-size: 1.15rem; font-family: var(--serif); }
+.search .actions { margin-bottom: 0; }
+.search .actions:has(> [hidden]:only-child) { display: none; }
+.part { margin: 0 0 2.75rem; padding-top: 0.5rem; scroll-margin-top: 1rem; }
+.part > h2 { padding-bottom: 0.35rem; border-bottom: 3px solid var(--accent-soft); }
+.cards { list-style: none; padding: 0; margin: 1rem 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1.1rem 1.25rem; margin: 0 0 1rem; box-shadow: 0 1px 2px rgba(60, 40, 20, 0.06); }
+.card.editing { border: 2px solid var(--accent); }
+.card .actions { margin-bottom: 0; }
+.card p { margin: 0.3rem 0; }
+.card .k { color: var(--muted); }
+.kind { display: inline-block; background: var(--accent-soft); color: var(--accent); font-weight: 700; border-radius: 999px; padding: 0.1rem 0.75rem; font-size: 0.95rem; }
+.kind .k { color: var(--accent); font-weight: 400; }
+.preview { display: block; max-width: 100%; margin-top: 1rem; border: 1px solid var(--line); border-radius: 8px; }
+
+/* The checklist and the first steps. */
+.summary { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 1rem 1.25rem; margin: 1rem 0 2rem; }
+.summary-big { font-family: var(--serif); font-size: 1.6rem; font-weight: 700; color: var(--accent); margin: 0; }
+.summary progress { width: 100%; height: 1rem; accent-color: var(--accent); }
+.check-part { margin: 0 0 2rem; }
+.check-count { font-family: var(--sans); font-weight: 400; font-size: 1rem; color: var(--muted); }
+.check-rows { list-style: none; margin: 0.5rem 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; }
+.check-row { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr) auto; column-gap: 0.75rem; row-gap: 0.4rem; align-items: center;
+  padding: 0.7rem 1rem; border-top: 1px solid var(--line); }
+.check-row:first-child { border-top: 0; }
+.check-mark { width: 1.2rem; height: 1.2rem; border-radius: 50%; border: 2px solid var(--field-line); }
+.check-row.state-filled .check-mark { background: var(--accent); border-color: var(--accent); }
+.check-row.state-none .check-mark { background: linear-gradient(var(--muted), var(--muted)) center / 70% 3px no-repeat; border-color: var(--muted); }
+.check-label { font-weight: 700; overflow-wrap: anywhere; }
+.check-state { color: var(--muted); font-size: 0.95rem; }
+.check-row.state-filled .check-state { color: var(--accent); font-weight: 700; }
+.check-actions { grid-column: 2 / -1; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.steps { padding-left: 0; list-style: none; counter-reset: step; }
+.step { display: flex; gap: 0.9rem; align-items: flex-start; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 0.9rem 1.1rem; margin: 0 0 0.75rem; }
+.step input { width: 1.7rem; height: 1.7rem; flex: none; margin: 0.15rem 0 0; accent-color: var(--accent); }
+.step label { font-weight: 400; margin: 0; }
+.step label::before { counter-increment: step; content: counter(step) ". "; font-weight: 700; }
+
+.print-image { display: block; max-width: 100%; margin-top: 0.5rem; }
+.rk { font-family: ui-monospace, Menlo, Consolas, "Courier New", monospace; font-size: 1.9rem; font-weight: 700; background: #ffffff;
+  display: grid; grid-template-columns: repeat(4, max-content); gap: 0.4rem 1.4rem; margin: 1.25rem 0; padding: 1rem 1.25rem; border: 3px solid var(--ink); border-radius: 10px; }
+.rk-group { white-space: nowrap; letter-spacing: 0.12em; }
+.keep { font-size: 1.2rem; font-weight: 700; }
+.print-only { display: none; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+  .menu { position: static; max-height: none; }
+  .menu ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr)); gap: 0.25rem; }
+}
+@media (max-width: 480px) {
+  html { font-size: 18px; }
+  main { padding: 1rem 0.9rem 3rem; }
+  h1 { font-size: 1.75rem; }
+  .rk { font-size: 1.7rem; grid-template-columns: repeat(2, max-content); gap: 0.3rem 1.4rem; }
+  .actions button { flex: 1 1 100%; }
+  .toolbar { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
+  .toolbar button { width: 100%; padding: 0.5rem 0.6rem; }
+  .toolbar .primary, .toolbar #change-pw { grid-column: 1 / -1; }
+  .menu ul { grid-template-columns: 1fr 1fr; }
+  .menu-item { grid-template-columns: 1fr; padding: 0.5rem; }
+  .menu-mark { display: none; }
+  .check-row { grid-template-columns: 1.4rem minmax(0, 1fr); }
+  .check-state { grid-column: 2; }
+}
+@media print {
+  html { font-size: 14pt; }
+  body { background: #ffffff; color: #000000; }
+  body * { visibility: hidden; }
+  .print-sheet, .print-sheet * { visibility: visible; color: #000000; background: #ffffff; box-shadow: none; }
+  .print-sheet h1, .print-sheet h2, .print-sheet h3 { font-family: var(--sans); }
+  .print-sheet { position: absolute; left: 0; top: 0; width: 100%; }
+  .print-only { display: block; }
+  .no-print { display: none; }
+  .rk { font-size: 24pt; border-color: #000000; }
+  .print-sheet.print-all { position: static; }
+  .print-all h2 { margin-top: 1.25rem; border-top: 1px solid #000000; padding-top: 0.5rem; }
+  .print-all .cards { list-style: none; padding: 0; }
+  .print-all .card { break-inside: avoid; border: 1px solid #999999; border-radius: 0; padding: 0.4rem 0.6rem; margin: 0 0 0.5rem; }
+  .print-all .print-image { max-height: 22cm; border: 1px solid #999999; }
+}
+</style>
+</head>
+<body>
+<noscript><p>Just In Case needs JavaScript, which this browser has turned off. Please open this file in Chrome, Edge or Safari with JavaScript on.</p></noscript>
+<main id="app"></main>
+<script type="application/json" id="jic-vault">null</script>
+<script id="jic-app">
+(function () {
+'use strict';
+// ---- src/core.js
+// Just In Case: the locked-notebook format and its crypto.
+// This one file is used twice: imported by the tests under Node, and inlined into
+// "Open Just In Case.html" by tools/build.mjs (which drops the word "export").
+// It uses only WebCrypto (crypto.subtle / crypto.getRandomValues), present in every
+// current browser on a file:// page and in Node 20+. See docs/crypto-design.md.
+
+const FORMAT = 'just-in-case-vault';
+const VERSION = 1;
+const PASSWORD_KDF = 'PBKDF2-SHA-256';
+const RECOVERY_KDF = 'HKDF-SHA-256';
+// 2,000,000 for new notebooks (the Director's ruling on the 2026-12-12 security review;
+// OWASP's 600,000 is a server floor, and this notebook can spend a third of a second).
+// Stored in each file: older files keep their own count until their next password change.
+const DEFAULT_PBKDF2_ITERATIONS = 2000000;
+const MIN_PASSWORD_CHARS = 12;
+// Accepted range when reading a file (guards against nonsense, not attacks: an altered
+// count changes the key and the authenticated header, so the file will not open).
+const MIN_PBKDF2_ITERATIONS = 1000;
+const MAX_PBKDF2_ITERATIONS = 20000000;
+const SALT_BYTES = 16;
+const NONCE_BYTES = 12;
+const KEY_BYTES = 32;
+const RECOVERY_INFO = 'just-in-case v1 recovery key';
+
+const subtle = globalThis.crypto.subtle;
+
+// ---------------------------------------------------------------------------
+// Errors. The words are what the person on screen reads.
+const MESSAGES = {
+  unlock: 'That did not unlock the notebook. Please check what you typed and try again.',
+  typo: 'This recovery key has a typing mistake in it. Check each group against the printed page.',
+  length: 'A recovery key has 28 letters and numbers, in 7 groups of 4. Check that none are missing or extra.',
+  notvault: 'This is not a Just In Case notebook file.',
+  damaged: 'This notebook file is damaged or incomplete. Try your backup copy.',
+  newer: 'This notebook was made by a newer version of Just In Case. Open it with the "Open Just In Case" file that came with it.',
+  weakpw: 'Please choose a different password: at least 12 characters, and not one that is easy to guess.'
+};
+
+class VaultError extends Error {
+  constructor(code) {
+    super(MESSAGES[code] || MESSAGES.damaged);
+    this.name = 'VaultError';
+    this.code = code;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Bytes, base64 (strict) and canonical JSON.
+function utf8(s) { return new TextEncoder().encode(s); }
+function fromUtf8(b) { return new TextDecoder('utf-8', { fatal: true }).decode(b); }
+
+function randomBytes(n) {
+  const b = new Uint8Array(n);
+  globalThis.crypto.getRandomValues(b);
+  return b;
+}
+
+function b64encode(bytes) {
+  let s = '';
+  const CH = 0x8000;
+  for (let i = 0; i < bytes.length; i += CH) {
+    s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH));
+  }
+  return btoa(s);
+}
+
+const B64VAL = new Int16Array(128).fill(-1);
+'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/'.split('').forEach((c, i) => { B64VAL[c.charCodeAt(0)] = i; });
+
+// Rejects anything that is not the one canonical encoding, so that changing any
+// character of a stored value always changes the bytes it stands for.
+function b64decode(s) {
+  if (typeof s !== 'string' || s.length % 4 !== 0) throw new VaultError('damaged');
+  let pad = 0;
+  if (s.endsWith('==')) pad = 2; else if (s.endsWith('=')) pad = 1;
+  const end = s.length - pad;
+  for (let i = 0; i < end; i++) {
+    const c = s.charCodeAt(i);
+    if (c >= 128 || B64VAL[c] < 0) throw new VaultError('damaged');
+  }
+  if (pad === 2 && (B64VAL[s.charCodeAt(end - 1)] & 0x0f) !== 0) throw new VaultError('damaged');
+  if (pad === 1 && (B64VAL[s.charCodeAt(end - 1)] & 0x03) !== 0) throw new VaultError('damaged');
+  const bin = atob(s);
+  const out = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+  return out;
+}
+
+// Canonical JSON: sorted keys, no spaces, integers only. Used for the stored file and
+// for the authenticated header, so the bytes checked are exactly the bytes stored.
+function canon(v) {
+  if (v === null || typeof v === 'boolean') return JSON.stringify(v);
+  if (typeof v === 'number') {
+    if (!Number.isSafeInteger(v)) throw new VaultError('damaged');
+    return String(v);
+  }
+  if (typeof v === 'string') return JSON.stringify(v);
+  if (Array.isArray(v)) return '[' + v.map(canon).join(',') + ']';
+  if (typeof v === 'object') {
+    return '{' + Object.keys(v).sort().map((k) => JSON.stringify(k) + ':' + canon(v[k])).join(',') + '}';
+  }
+  throw new VaultError('damaged');
+}
+
+// ---------------------------------------------------------------------------
+// Recovery key: 26 random characters (130 bits) plus 2 check characters, shown as
+// 7 groups of 4. Alphabet: Crockford base32 (no I, L, O, U). The two check characters
+// are syndromes over GF(32), which catch any one or two wrong characters, including
+// two neighbours typed the wrong way round. See docs/crypto-design.md.
+const RK_ALPHABET = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+const RK_DATA_CHARS = 26;
+const RK_TOTAL_CHARS = 28;
+
+const GF_EXP = new Uint8Array(62);
+const GF_LOG = new Int16Array(32).fill(-1);
+(function () {
+  let x = 1;
+  for (let i = 0; i < 31; i++) {
+    GF_EXP[i] = x; GF_EXP[i + 31] = x; GF_LOG[x] = i;
+    x <<= 1;
+    if (x & 32) x ^= 37; // x^5 + x^2 + 1, primitive
+  }
+})();
+function gfMul(a, b) { return (a === 0 || b === 0) ? 0 : GF_EXP[GF_LOG[a] + GF_LOG[b]]; }
+
+function recoveryCheck(values) {
+  let s1 = 0, s2 = 0;
+  for (let k = 0; k < values.length; k++) {
+    const i = k + 1;
+    s1 ^= gfMul(values[k], GF_EXP[i % 31]);
+    s2 ^= gfMul(values[k], GF_EXP[(2 * i) % 31]);
+  }
+  return [s1, s2];
+}
+
+function formatRecoveryKey(chars28) {
+  const g = [];
+  for (let i = 0; i < chars28.length; i += 4) g.push(chars28.slice(i, i + 4));
+  return g.join(' ');
+}
+
+function generateRecoveryKey() {
+  const r = randomBytes(RK_DATA_CHARS);
+  const vals = Array.from(r, (b) => b & 31); // 256 is a multiple of 32: uniform
+  const chk = recoveryCheck(vals);
+  return formatRecoveryKey(vals.concat(chk).map((v) => RK_ALPHABET[v]).join(''));
+}
+
+// Returns the 26 data characters in canonical form, or throws 'length' / 'typo'.
+// Runs before any key derivation, so a typo is reported at once.
+function parseRecoveryKey(input) {
+  const s = String(input).toUpperCase().replace(/[\s\-_.]/g, '')
+    .replace(/O/g, '0').replace(/[IL]/g, '1');
+  if (s.length !== RK_TOTAL_CHARS) throw new VaultError('length');
+  const vals = [];
+  for (const c of s) {
+    const v = RK_ALPHABET.indexOf(c);
+    if (v < 0) throw new VaultError('typo');
+    vals.push(v);
+  }
+  const chk = recoveryCheck(vals.slice(0, RK_DATA_CHARS));
+  if (chk[0] !== vals[26] || chk[1] !== vals[27]) throw new VaultError('typo');
+  return s.slice(0, RK_DATA_CHARS);
+}
+
+// ---------------------------------------------------------------------------
+// Password rules and hint, in plain words. Every rule is applied to the NFC-normalised
+// password, the same string the key is made from. ok: false means refused.
+// The rules: not spaces alone; no space at the start or end (it cannot be seen on a written
+// note); at least 12 characters; not the example shown on screen; not digits alone;
+// not one to three characters (spaces included) repeated; not a well-known password, not the notebook's own
+// obvious names ("justincase" with any digits, spaces or marks), not a keyboard or alphabet run.
+const EXAMPLE_PASSWORD = 'correct horse battery staple';
+const ADVICE = 'Four or more ordinary words, with spaces, make a good password. Make up your own: the well-known example "' + EXAMPLE_PASSWORD + '" is refused.';
+const COMMON = ['password', 'password1', 'password12', 'password123', 'password1234', 'passwordpassword', '123456789012', 'qwertyuiop', 'qwerty123456', 'iloveyou', 'iloveyouiloveyou',
+  'letmein', 'letmeinplease', 'baseball', 'football', 'sunshine', 'welcome', 'welcometothejungle', 'trustno1', 'princess', 'dragon', 'monkey', 'starwars', 'whatever', 'changeme',
+  'myvoiceismypassword', 'opensesame', 'thequickbrownfox', 'thequickbrownfoxjumpsoverthelazydog', 'onetwothreefour'];
+const OBVIOUS = ['justincase', 'justincasenotebook', 'justincasepassword', 'notebook', 'mynotebook', 'password', 'passwords', 'mypassword', 'thepassword', 'secret', 'mysecret',
+  'letmein', 'welcome', 'qwerty', 'iloveyou', 'correcthorsebatterystaple', 'vault', 'myvault', 'flashdrive'];
+const RUNS = ['qwertyuiopasdfghjklzxcvbnm', 'abcdefghijklmnopqrstuvwxyz', '01234567890', '1qaz2wsx3edc4rfv5tgb6yhn7ujm8ik9ol0p'];
+function isRun(s) {
+  return s.length >= 4 && RUNS.some((r) => r.includes(s) || r.split('').reverse().join('').includes(s));
+}
+function passwordHint(pw) {
+  const p = String(pw || '').normalize('NFC');
+  const n = [...p].length;
+  const lower = p.toLowerCase();
+  const squeezed = lower.replace(/\s+/g, '');
+  const letters = lower.replace(/[^\p{L}]/gu, '');
+  const no = (text) => ({ level: 0, ok: false, text });
+  // Every rule sees the NFC string as typed, spaces included; the squeezed form (spaces
+  // removed) is only an extra check, never the only one.
+  if (n === 0) return no('Choose a password of at least ' + MIN_PASSWORD_CHARS + ' characters. ' + ADVICE);
+  if (p.trim() === '') return no('Spaces alone are not a password. ' + ADVICE);
+  if (p.trim() !== p) return no('Please do not start or end the password with a space: nobody can see it on a written note. Spaces between words are fine.');
+  if (squeezed === EXAMPLE_PASSWORD.replace(/ /g, '')) return no('That is the example from this page, so it is too easy to guess. Please make up your own four or more words.');
+  if (n < MIN_PASSWORD_CHARS) return no('Too short. Use at least ' + MIN_PASSWORD_CHARS + ' characters. ' + ADVICE);
+  if (/^\d+$/.test(lower) || /^\d+$/.test(squeezed)) return no('Numbers alone, such as a date or a phone number, are too easy to guess. ' + ADVICE);
+  if (/^([^]{1,3})\1+$/u.test(lower) || /^(.{1,3})\1+$/u.test(squeezed)) return no('The same letters over and over are too easy to guess. ' + ADVICE);
+  if (COMMON.includes(squeezed) || OBVIOUS.includes(letters) || isRun(squeezed)) return no('This one is too easy to guess: it is among the first passwords anyone would try. ' + ADVICE);
+  if (n < 16) return { level: 2, ok: true, text: 'Good.' };
+  return { level: 3, ok: true, text: 'Strong.' };
+}
+
+// ---------------------------------------------------------------------------
+// Key derivation and wrapping. Every key made here is non-extractable, except the
+// data key for the moment it is wrapped (WebCrypto requires that to wrap it).
+const AES = { name: 'AES-GCM', length: 256 };
+
+async function derivePasswordKek(password, params) {
+  const pwBytes = utf8(String(password).normalize('NFC'));
+  try {
+    const base = await subtle.importKey('raw', pwBytes, 'PBKDF2', false, ['deriveKey']);
+    return await subtle.deriveKey(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: b64decode(params.salt), iterations: params.iterations },
+      base, AES, false, ['wrapKey', 'unwrapKey']);
+  } finally {
+    pwBytes.fill(0);
+  }
+}
+
+async function deriveRecoveryKek(dataChars, params) {
+  const kb = utf8(dataChars);
+  try {
+    const base = await subtle.importKey('raw', kb, 'HKDF', false, ['deriveKey']);
+    return await subtle.deriveKey(
+      { name: 'HKDF', hash: 'SHA-256', salt: b64decode(params.salt), info: utf8(RECOVERY_INFO) },
+      base, AES, false, ['wrapKey', 'unwrapKey']);
+  } finally {
+    kb.fill(0);
+  }
+}
+
+function wrapAad(header, slot) {
+  return utf8(canon({ format: header.format, version: header.version, vaultId: header.vaultId, slot, kdf: header.kdf[slot] }));
+}
+
+function contentAad(header) {
+  return utf8(canon(header)); // header = the whole file except "content"
+}
+
+async function wrapInto(header, slot, dataKey, kek) {
+  const nonce = randomBytes(NONCE_BYTES);
+  const ct = new Uint8Array(await subtle.wrapKey('raw', dataKey, kek, { name: 'AES-GCM', iv: nonce, additionalData: wrapAad(header, slot) }));
+  header.wraps[slot] = { nonce: b64encode(nonce), ct: b64encode(ct) };
+}
+
+async function unwrapFrom(header, slot, kek, extractable) {
+  const w = header.wraps[slot];
+  try {
+    return await subtle.unwrapKey('raw', b64decode(w.ct), kek,
+      { name: 'AES-GCM', iv: b64decode(w.nonce), additionalData: wrapAad(header, slot) },
+      AES, extractable, ['encrypt', 'decrypt']);
+  } catch (e) {
+    if (e instanceof VaultError) throw e;
+    throw new VaultError('unlock');
+  }
+}
+
+function newPasswordParams(iterations) {
+  return { name: PASSWORD_KDF, iterations, salt: b64encode(randomBytes(SALT_BYTES)) };
+}
+
+// ---------------------------------------------------------------------------
+// The public operations.
+
+// A complete new set of keys for one notebook: a new data key, a new password wrap, a new
+// recovery key and its wrap, all with fresh salts. Used for a new notebook and for every
+// password change (so a password change also rotates the data key and the recovery key).
+async function newKeys(password, iterations, vaultId) {
+  if (!passwordHint(password).ok) throw new VaultError('weakpw');
+  const recoveryKey = generateRecoveryKey();
+  const header = {
+    format: FORMAT,
+    version: VERSION,
+    vaultId,
+    kdf: {
+      password: newPasswordParams(iterations),
+      recovery: { name: RECOVERY_KDF, salt: b64encode(randomBytes(SALT_BYTES)) }
+    },
+    wraps: {}
+  };
+  const pKek = await derivePasswordKek(password, header.kdf.password);
+  const rKek = await deriveRecoveryKek(parseRecoveryKey(recoveryKey), header.kdf.recovery);
+  let dk = await subtle.generateKey(AES, true, ['encrypt', 'decrypt']);
+  await wrapInto(header, 'password', dk, pKek);
+  await wrapInto(header, 'recovery', dk, rKek);
+  dk = null;
+  // The session's data key is a non-extractable copy, unwrapped from the password slot.
+  const dataKey = await unwrapFrom(header, 'password', pKek, false);
+  return { session: { header, dataKey, unlockSlot: 'password', unlockKek: pKek }, recoveryKey };
+}
+
+// A new notebook: returns the unlocked session and the recovery key to show once.
+async function createVault(password, opts = {}) {
+  return newKeys(password, opts.iterations || DEFAULT_PBKDF2_ITERATIONS, b64encode(randomBytes(16)));
+}
+
+// A password change, without touching the given session: returns a NEW session (new data
+// key, new password, new recovery key; same notebook id) and the new recovery key to show.
+// Nothing old is reused, so an old copy of the file and the old password, or the old
+// recovery key, open nothing saved after the change. The contents are locked under the
+// new data key at the next sealVault. The count is never lowered, and is at least the default.
+async function rekeyVault(session, newPassword, opts = {}) {
+  const iterations = opts.iterations || Math.max(DEFAULT_PBKDF2_ITERATIONS, session.header.kdf.password.iterations);
+  return newKeys(newPassword, iterations, session.header.vaultId);
+}
+
+// Locks the given contents (bytes) into a file text. A fresh random nonce every time.
+async function sealVault(session, payload) {
+  const header = session.header;
+  const nonce = randomBytes(NONCE_BYTES);
+  const ct = new Uint8Array(await subtle.encrypt({ name: 'AES-GCM', iv: nonce, additionalData: contentAad(header) }, session.dataKey, payload));
+  return canon(Object.assign({}, header, { content: { nonce: b64encode(nonce), ct: b64encode(ct) } }));
+}
+
+function exactKeys(o, keys) {
+  if (!o || typeof o !== 'object' || Array.isArray(o)) return false;
+  const k = Object.keys(o).sort();
+  const want = keys.slice().sort();
+  return k.length === want.length && k.every((x, i) => x === want[i]);
+}
+
+function checkB64Len(s, n) {
+  if (b64decode(s).length !== n) throw new VaultError('damaged');
+}
+
+// Reads and checks the outside of a file without any secret. Version and KDF
+// parameters come from here, never from constants.
+function readVault(text) {
+  let f;
+  try {
+    f = JSON.parse(String(text));
+  } catch (e) {
+    throw new VaultError('notvault');
+  }
+  if (!f || typeof f !== 'object' || f.format !== FORMAT) throw new VaultError('notvault');
+  if (!Number.isSafeInteger(f.version)) throw new VaultError('damaged');
+  if (f.version > VERSION) throw new VaultError('newer');
+  if (f.version !== VERSION) throw new VaultError('damaged');
+  // The stored text must be exactly its canonical form: no trim, so even a newline or a
+  // space before or after it makes the file "damaged". Saves never write one.
+  if (canon(f) !== String(text)) throw new VaultError('damaged');
+  if (!exactKeys(f, ['format', 'version', 'vaultId', 'kdf', 'wraps', 'content'])) throw new VaultError('damaged');
+  if (!exactKeys(f.kdf, ['password', 'recovery']) || !exactKeys(f.wraps, ['password', 'recovery'])) throw new VaultError('damaged');
+  const p = f.kdf.password, r = f.kdf.recovery;
+  if (!exactKeys(p, ['name', 'iterations', 'salt']) || p.name !== PASSWORD_KDF) throw new VaultError('damaged');
+  if (!Number.isSafeInteger(p.iterations) || p.iterations < MIN_PBKDF2_ITERATIONS || p.iterations > MAX_PBKDF2_ITERATIONS) throw new VaultError('damaged');
+  if (!exactKeys(r, ['name', 'salt']) || r.name !== RECOVERY_KDF) throw new VaultError('damaged');
+  checkB64Len(f.vaultId, 16);
+  checkB64Len(p.salt, SALT_BYTES);
+  checkB64Len(r.salt, SALT_BYTES);
+  for (const slot of ['password', 'recovery']) {
+    const w = f.wraps[slot];
+    if (!exactKeys(w, ['nonce', 'ct'])) throw new VaultError('damaged');
+    checkB64Len(w.nonce, NONCE_BYTES);
+    checkB64Len(w.ct, KEY_BYTES + 16);
+  }
+  if (!exactKeys(f.content, ['nonce', 'ct'])) throw new VaultError('damaged');
+  checkB64Len(f.content.nonce, NONCE_BYTES);
+  if (typeof f.content.ct !== 'string' || f.content.ct.length < 24) throw new VaultError('damaged');
+  const content = f.content;
+  delete f.content;
+  return { header: f, content };
+}
+
+// Opens a file with { password } or { recoveryKey }. Every wrong secret and every
+// altered byte that gets past the outside checks gives the same 'unlock' error.
+async function openVault(text, secret) {
+  let dataChars = null;
+  if (secret && secret.recoveryKey !== undefined) dataChars = parseRecoveryKey(secret.recoveryKey); // typo check first
+  const { header, content } = readVault(text);
+  let slot, kek;
+  if (dataChars !== null) {
+    slot = 'recovery';
+    kek = await deriveRecoveryKek(dataChars, header.kdf.recovery);
+  } else {
+    slot = 'password';
+    kek = await derivePasswordKek(secret ? secret.password : '', header.kdf.password);
+  }
+  const dataKey = await unwrapFrom(header, slot, kek, false);
+  let payload;
+  try {
+    payload = new Uint8Array(await subtle.decrypt({ name: 'AES-GCM', iv: b64decode(content.nonce), additionalData: contentAad(header) }, dataKey, b64decode(content.ct)));
+  } catch (e) {
+    throw new VaultError('unlock');
+  }
+  return { session: { header, dataKey, unlockSlot: slot, unlockKek: kek }, payload };
+}
+
+// rekeyVault, applied to the session in place. Returns { recoveryKey } (the new one).
+// The page uses rekeyVault, so the change only takes hold once the new key is printed.
+async function changePassword(session, newPassword, opts = {}) {
+  const r = await rekeyVault(session, newPassword, opts);
+  Object.assign(session, r.session);
+  return { recoveryKey: r.recoveryKey };
+}
+
+// ---------------------------------------------------------------------------
+// The contents inside the lock: one JSON part (people, notes, the list of attached
+// files) followed by the attached files' bytes, so files are not inflated by base64
+// twice. Layout: 4-byte big-endian JSON length, JSON (UTF-8), then each file in order.
+function encodePayload(data, files) {
+  const list = files.map((f) => ({ id: f.id, length: f.bytes.length }));
+  const json = utf8(JSON.stringify({ v: 1, data, files: list }));
+  let total = 4 + json.length;
+  for (const f of files) total += f.bytes.length;
+  const out = new Uint8Array(total);
+  new DataView(out.buffer).setUint32(0, json.length);
+  out.set(json, 4);
+  let off = 4 + json.length;
+  for (const f of files) { out.set(f.bytes, off); off += f.bytes.length; }
+  return out;
+}
+
+function decodePayload(bytes) {
+  try {
+    const n = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength).getUint32(0);
+    const j = JSON.parse(fromUtf8(bytes.subarray(4, 4 + n)));
+    if (!j || j.v !== 1 || !Array.isArray(j.files)) throw new Error('bad');
+    let off = 4 + n;
+    const files = [];
+    for (const f of j.files) {
+      if (!Number.isSafeInteger(f.length) || f.length < 0 || off + f.length > bytes.length) throw new Error('bad');
+      files.push({ id: f.id, bytes: bytes.subarray(off, off + f.length) });
+      off += f.length;
+    }
+    if (off !== bytes.length) throw new Error('bad');
+    return { data: j.data, files };
+  } catch (e) {
+    throw new VaultError('damaged');
+  }
+}
+
+// ---- src/page.js
+// Assembles the whole "Open Just In Case.html" from its parts. Used by tools/build.mjs
+// to make dist/, and by the page itself when it saves a new copy of itself with the
+// locked notebook inside. Same function, so the bytes come out the same.
+// Note: this file is inlined into a <script>, so it must never spell the closing
+// script tag or an HTML comment opener literally; they are built from pieces.
+
+const VAULT_ELEMENT_ID = 'jic-vault';
+const LT = '<';
+
+function assemblePage(parts, vaultText) {
+  const vault = vaultText == null ? 'null' : String(vaultText);
+  if (vault.indexOf(LT) !== -1) throw new Error('vault text must not contain "<"');
+  return [
+    '<!DOCTYPE html>',
+    '<html lang="en">',
+    '<head>',
+    '<meta charset="utf-8">',
+    '<meta http-equiv="Content-Security-Policy" content="' + parts.csp + '">',
+    '<meta name="referrer" content="no-referrer">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+    '<title>Just In Case</title>',
+    '<style id="jic-style">' + parts.css + LT + '/style>',
+    '</head>',
+    '<body>',
+    '<noscript><p>Just In Case needs JavaScript, which this browser has turned off. Please open this file in Chrome, Edge or Safari with JavaScript on.</p></noscript>',
+    '<main id="app"></main>',
+    '<script type="application/json" id="' + VAULT_ELEMENT_ID + '">' + vault + LT + '/script>',
+    '<script id="jic-app">' + parts.js + LT + '/script>',
+    LT + '/body>',
+    LT + '/html>',
+    ''
+  ].join('\n');
+}
+
+// ---- src/storage.js
+// Where the locked notebook lives: inside "Open Just In Case.html" itself (layout A, the
+// Owner's pick of 2026-12-12); saving rewrites the whole file. It saves by one of two routes:
+//   direct:   the File System Access API (Chrome, Edge): the person picks the file once per
+//             session, then Save writes straight back to it.
+//   download: everything else: the browser puts a new copy in Downloads, and the person
+//             copies it onto the flash drive in place of the old one.
+// The store interface: { direct, route, fileName, describe(), fileContents(text),
+//   save(text, vaultId) -> {route, name}, backup(text, date) -> name }.
+
+
+
+
+const STORE_MESSAGES = {
+  notours: 'That file is not "Open Just In Case.html". Nothing was saved. Press Save again and choose Open Just In Case.html on the flash drive.',
+  different: 'That file holds a different notebook (perhaps another person\'s). Nothing was saved. Press Save again and choose this notebook\'s own file.',
+  denied: 'The browser was not allowed to change that file. Nothing was saved.'
+};
+
+class StoreError extends Error {
+  constructor(code) { super(STORE_MESSAGES[code]); this.name = 'StoreError'; this.code = code; }
+}
+
+function canSaveDirect() {
+  return !!window.isSecureContext && typeof window.showSaveFilePicker === 'function';
+}
+
+function downloadFile(content, name, type) {
+  const blob = new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  a.hidden = true;
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 120000);
+}
+
+// The page's own parts, read once at start-up: exact text of the CSP, style and script.
+function readPageParts() {
+  return {
+    csp: document.querySelector('meta[http-equiv="Content-Security-Policy"]').getAttribute('content'),
+    css: document.getElementById('jic-style').textContent,
+    js: document.getElementById('jic-app').textContent
+  };
+}
+
+function embeddedVaultText() {
+  const el = document.getElementById(VAULT_ELEMENT_ID);
+  // Read exactly as stored, no trim: a notebook with anything around it is "damaged".
+  const t = el ? el.textContent : 'null';
+  return t === 'null' ? null : t;
+}
+
+// Extracts the locked notebook from the text of an "Open Just In Case.html" file.
+// Returns undefined if the text is not such a file, null if it holds no notebook.
+function vaultFromPageText(text) {
+  const marker = 'id="' + VAULT_ELEMENT_ID + '">';
+  const i = text.indexOf(marker);
+  if (i < 0 || text.indexOf('id="jic-app"') < 0) return undefined;
+  const start = i + marker.length;
+  const end = text.indexOf('<', start);
+  if (end < 0) return undefined;
+  const v = text.slice(start, end); // exactly as stored, no trim
+  return v === 'null' ? null : v;
+}
+
+function vaultIdOf(vaultText) {
+  try { return readVault(vaultText).header.vaultId; } catch (e) { return undefined; }
+}
+
+// Refuses to overwrite a file that is not ours or holds a different notebook.
+function checkTarget(existing, vaultId) {
+  if (existing.length === 0) return null;
+  const v = vaultFromPageText(existing);
+  if (v === undefined) return 'notours';
+  if (v === null) return null;
+  const id = vaultIdOf(v);
+  if (id === undefined) return 'notours';
+  return id === vaultId ? null : 'different';
+}
+
+const PAGE_FILE_NAME = 'Open Just In Case.html';
+
+function createStore(opts) {
+  const direct = !opts.forceDownload && canSaveDirect();
+  const fileName = PAGE_FILE_NAME;
+  const mime = 'text/html';
+  const types = [{ description: 'Just In Case', accept: { 'text/html': ['.html'] } }];
+  let handle = null;
+  return {
+    direct,
+    fileName,
+    route: direct ? 'direct' : 'download',
+    describe() {
+      if (direct) {
+        return 'Saving: this browser saves straight back to ' + fileName + ' on the flash drive. ' +
+          (handle ? 'It will save to the file "' + handle.name + '".' : 'The first time you press Save, choose ' + fileName + ' on the flash drive.');
+      }
+      return 'Saving: this browser cannot change files on the flash drive by itself. Save puts a new copy of ' +
+        fileName + ' in your Downloads folder. You then copy it onto the flash drive in place of the old one.';
+    },
+    fileContents(vaultText) { return assemblePage(opts.parts, vaultText); },
+    async save(vaultText, vaultId) {
+      const contents = this.fileContents(vaultText);
+      if (!direct) {
+        downloadFile(contents, fileName, mime);
+        return { route: 'download', name: fileName };
+      }
+      if (!handle) {
+        try {
+          handle = await window.showSaveFilePicker({ suggestedName: fileName, types, id: 'just-in-case' });
+        } catch (e) {
+          if (e && e.name === 'AbortError') return { route: 'cancelled' };
+          throw e;
+        }
+      }
+      if (typeof handle.requestPermission === 'function') {
+        const p = await handle.requestPermission({ mode: 'readwrite' });
+        if (p !== 'granted') { handle = null; throw new StoreError('denied'); }
+      }
+      const existing = await (await handle.getFile()).text();
+      const problem = checkTarget(existing, vaultId);
+      if (problem) { handle = null; throw new StoreError(problem); }
+      const w = await handle.createWritable();
+      await w.write(contents);
+      await w.close();
+      return { route: 'direct', name: handle.name };
+    },
+    backup(vaultText, dateStr) {
+      const name = 'Open Just In Case (backup ' + dateStr + ').html';
+      downloadFile(this.fileContents(vaultText), name, mime);
+      return name;
+    }
+  };
+}
+
+// ---- src/notebook.js
+// What the notebook holds, part by part, and the plain rules for reading it back, searching it
+// and counting the checklist. No screen code here, so the tests can run it in Node.
+// The parts, their dropdown categories and their fields follow docs/executor-checklist.md word for word.
+//
+// The notebook's contents are the `data` object inside the locked payload (src/core.js,
+// encodePayload). File format version 1 is unchanged: these parts are optional keys of that object.
+//   start:       text   "Start here": what to do in the first days
+//   people:      cards  { id, category, name, role, phone, email, address, notes }
+//   money:       cards  { id, category, institution, account, holders, access, notes }
+//   debts:       cards  { id, category, payee, account, due, from, notes }
+//   insurance:   cards  { id, category, company, policy, covers, agent, beneficiary, premium, notes }
+//   income:      cards  { id, category, source, arrives, contact, notes }
+//   property:    cards  { id, category, what, paperwork, loan, access, notes }
+//   utilities:   cards  { id, category, company, account, contact, from, keep, notes }
+//   online:      cards  { id, category, site, user, password, second, action, notes }
+//   attachments: cards  { id, category, name, where, notes, type, size, added }  "Documents"
+//                       (an attached copy's bytes are the payload file with the same id; a
+//                       document may have none)
+//   pets:        cards  { id, name, kind, vet, care, who, notes }
+//   wishes:      text   funeral or memorial, burial or cremation, notes to the family
+//   none:        list of checklist rows the owner marked "none" ("money/Annuity", "pets")
+//   steps:       list of the executor's first steps ticked (1 to 11)
+//
+// A notebook saved by step 3 (045214b) held start, people, money { institution, kind, number,
+// paid, notes }, online, home { item, details, notes }, attachments and wishes. normalizeData
+// moves every value of it into this shape (see migrateMoney and the table in the step 5 report);
+// nothing is dropped: a value with no field of its own goes into the entry's notes, labelled.
+
+const NOTES = { name: 'notes', label: 'Notes', short: 'Notes', multi: true };
+
+// Each card part: its key in `data`, the prefix of its form's element ids, its dropdown
+// categories (if any) and its fields. The first field is the entry's name: the card's title and
+// the only field an entry must have. A field marked secret is never searched and is hidden on
+// screen until "Show" is pressed.
+const CARD_SECTIONS = [
+  { key: 'people', prefix: 'p', title: 'People', cardClass: 'person', addId: 'add-person',
+    intro: 'Family, the executor, the doctor, the lawyer, and anyone else who should be called.',
+    add: 'Add a person', empty: 'No one added yet.', one: 'this person', untitled: '(no name)',
+    addForm: 'Add a person', editForm: 'Change this person', categoryLabel: 'Kind of contact',
+    categories: ['Spouse or partner', 'Child', 'Other family', 'Executor', 'Backup executor', 'Power of attorney (money)',
+      'Power of attorney (health)', 'Guardian for children or pets', 'Doctor', 'Lawyer', 'Accountant or tax preparer',
+      'Financial adviser', 'Insurance agent', 'Employer or HR', 'Clergy', 'Friend or neighbour', 'Other'],
+    fields: [
+      { name: 'name', label: 'Name', short: 'Name' },
+      { name: 'role', label: 'Who they are', short: 'Who they are' },
+      { name: 'phone', label: 'Phone', short: 'Phone', type: 'tel' },
+      { name: 'email', label: 'Email', short: 'Email', type: 'email' },
+      { name: 'address', label: 'Address', short: 'Address', multi: true },
+      NOTES
+    ] },
+  { key: 'money', prefix: 'm', title: 'Money', cardClass: 'money', addId: 'add-money',
+    intro: 'Bank accounts, cards, investments, retirement accounts, pensions, and money owed to the owner.',
+    add: 'Add an account', empty: 'No accounts added yet.', one: 'this account', untitled: '(no name)',
+    addForm: 'Add an account', editForm: 'Change this account', categoryLabel: 'Kind',
+    categories: ['Checking account', 'Savings account', 'Certificate of deposit', 'Credit card', 'Investment or brokerage account',
+      'Retirement account (401(k), IRA)', 'Pension', 'Annuity', 'Cryptocurrency', 'Safe deposit box', 'Money owed to the owner', 'Other'],
+    fields: [
+      { name: 'institution', label: 'Institution', short: 'Institution' },
+      { name: 'account', label: 'Account (last four digits are enough)', short: 'Account' },
+      { name: 'holders', label: 'Who else is on it, or the beneficiary', short: 'Who else is on it, or the beneficiary' },
+      { name: 'access', label: 'How it is reached (online, branch, adviser)', short: 'How it is reached' },
+      NOTES
+    ] },
+  { key: 'debts', prefix: 'db', title: 'Debts and regular bills', cardClass: 'debt', addId: 'add-debts',
+    intro: 'Loans, the mortgage, property tax and other bills that come regularly.',
+    add: 'Add a debt or bill', empty: 'No debts or bills added yet.', one: 'this debt or bill', untitled: '(no name)',
+    addForm: 'Add a debt or bill', editForm: 'Change this debt or bill', categoryLabel: 'Kind',
+    categories: ['Mortgage', 'Home equity loan', 'Car loan', 'Student loan', 'Personal loan', 'Medical bills', 'Property tax',
+      'Other regular bill'],
+    fields: [
+      { name: 'payee', label: 'Lender or payee', short: 'Lender or payee' },
+      { name: 'account', label: 'Account', short: 'Account' },
+      { name: 'due', label: 'Amount and when due', short: 'Amount and when due' },
+      { name: 'from', label: 'Paid automatically from (which account)', short: 'Paid automatically from' },
+      NOTES
+    ] },
+  { key: 'insurance', prefix: 'in', title: 'Insurance', cardClass: 'insurance', addId: 'add-insurance',
+    intro: 'Life, home, car, health and every other policy.',
+    add: 'Add a policy', empty: 'No policies added yet.', one: 'this policy', untitled: '(no name)',
+    addForm: 'Add a policy', editForm: 'Change this policy', categoryLabel: 'Kind',
+    categories: ['Life', 'Home', 'Renters', 'Auto', 'Umbrella', 'Health', 'Medicare or supplement', 'Long-term care', 'Disability',
+      'Pet', 'Other'],
+    fields: [
+      { name: 'company', label: 'Company', short: 'Company' },
+      { name: 'policy', label: 'Policy number', short: 'Policy number' },
+      { name: 'covers', label: 'What it covers', short: 'What it covers', multi: true },
+      { name: 'agent', label: 'Agent or phone', short: 'Agent or phone' },
+      { name: 'beneficiary', label: 'Beneficiary', short: 'Beneficiary' },
+      { name: 'premium', label: 'Premium and how it is paid', short: 'Premium and how it is paid', multi: true },
+      NOTES
+    ] },
+  { key: 'income', prefix: 'ic', title: 'Income and benefits', cardClass: 'income', addId: 'add-income',
+    intro: 'Money that comes in. Social Security must be told of a death; payments for the month of death are usually returned.',
+    add: 'Add income', empty: 'No income added yet.', one: 'this income', untitled: '(no name)',
+    addForm: 'Add income', editForm: 'Change this income', categoryLabel: 'Kind',
+    categories: ['Social Security', 'Pension payments', 'Veterans benefits', 'Employer pay or final paycheck', 'Rental income',
+      'Other income'],
+    fields: [
+      { name: 'source', label: 'From', short: 'From' },
+      { name: 'arrives', label: 'How it arrives (which account)', short: 'How it arrives' },
+      { name: 'contact', label: 'Contact', short: 'Contact' },
+      NOTES
+    ] },
+  { key: 'property', prefix: 'hp', title: 'Home and property', cardClass: 'property', addId: 'add-property',
+    intro: 'The home, land, vehicles, valuables, and anything else owned.',
+    add: 'Add property', empty: 'No property added yet.', one: 'this property', untitled: '(no name)',
+    addForm: 'Add property', editForm: 'Change this property', categoryLabel: 'Kind',
+    categories: ['Main home', 'Other property or land', 'Vehicle', 'Boat or recreational vehicle', 'Storage unit',
+      'Valuables (jewellery, art, collections)', 'Firearms', 'Business interest', 'Other'],
+    fields: [
+      { name: 'what', label: 'What and where', short: 'What and where' },
+      { name: 'paperwork', label: 'Deed, title or paperwork kept at', short: 'Deed, title or paperwork kept at' },
+      { name: 'loan', label: 'Loan on it (if any)', short: 'Loan on it' },
+      { name: 'access', label: 'Keys or access', short: 'Keys or access' },
+      NOTES
+    ] },
+  { key: 'utilities', prefix: 'u', title: 'Utilities and services', cardClass: 'utility', addId: 'add-utilities',
+    intro: 'Electricity, water, phones, internet, and the people who help around the home.',
+    add: 'Add a utility or service', empty: 'No utilities or services added yet.', one: 'this utility or service', untitled: '(no name)',
+    addForm: 'Add a utility or service', editForm: 'Change this utility or service', categoryLabel: 'Kind',
+    categories: ['Electricity', 'Gas', 'Water and sewer', 'Trash and recycling', 'Internet', 'TV', 'Mobile phone', 'Home phone',
+      'Home security or alarm', 'Lawn or snow', 'Cleaning or home help', 'Other service'],
+    fields: [
+      { name: 'company', label: 'Company', short: 'Company' },
+      { name: 'account', label: 'Account number', short: 'Account number' },
+      { name: 'contact', label: 'Phone or website', short: 'Phone or website' },
+      { name: 'from', label: 'Paid automatically from', short: 'Paid automatically from' },
+      { name: 'keep', label: 'Cancel or keep', short: 'Cancel or keep' },
+      NOTES
+    ] },
+  { key: 'online', prefix: 'o', title: 'Online accounts and devices', cardClass: 'online', addId: 'add-online',
+    intro: 'Email, the phone and computer, shopping, social media, streaming and other accounts.',
+    add: 'Add an account or device', empty: 'No online accounts or devices added yet.', one: 'this account', untitled: '(no name)',
+    addForm: 'Add an account or device', editForm: 'Change this account or device', categoryLabel: 'Kind',
+    categories: ['Email', 'Phone (device passcode)', 'Computer', 'Password manager', 'Cloud storage and photos', 'Social media',
+      'Shopping', 'Streaming or subscription', 'Other online account'],
+    fields: [
+      { name: 'site', label: 'Site or device', short: 'Site or device' },
+      { name: 'user', label: 'User name', short: 'User name' },
+      { name: 'password', label: 'Password', short: 'Password', secret: true },
+      { name: 'second', label: 'Second sign-in step', short: 'Second sign-in step', multi: true },
+      { name: 'action', label: 'What to do with it (keep, close, memorialize, download photos first)', short: 'What to do with it' },
+      NOTES
+    ] },
+  { key: 'attachments', prefix: 'doc', title: 'Documents', cardClass: 'doc', addId: 'add-doc', listId: 'doc-list', files: true,
+    intro: 'The will, powers of attorney, certificates and other papers: where each original is kept, and a copy if you like. Copies are locked inside the notebook with everything else.',
+    add: 'Add a document without a copy', empty: 'No documents added yet.', one: 'this document', untitled: '(no name)',
+    addForm: 'Add a document', editForm: 'Change this document', categoryLabel: 'Kind',
+    categories: ['Will', 'Trust', 'Power of attorney (money)', 'Power of attorney (health) or advance directive',
+      'Birth certificate', 'Marriage certificate', 'Divorce papers', 'Military discharge (DD-214)', 'Deed', 'Vehicle title',
+      'Insurance policy', 'Tax return', 'Prenuptial agreement', 'Funeral pre-arrangement', 'Other'],
+    fields: [
+      { name: 'name', label: 'Name of the document', short: 'Name' },
+      { name: 'where', label: 'Where the original is kept', short: 'Where the original is kept', multi: true },
+      NOTES
+    ] },
+  { key: 'pets', prefix: 'pet', title: 'Pets', cardClass: 'pet', addId: 'add-pets',
+    intro: 'Each animal, who looks after it, and what it needs.',
+    add: 'Add a pet', empty: 'No pets added yet.', one: 'this pet', untitled: '(no name)',
+    addForm: 'Add a pet', editForm: 'Change this pet',
+    fields: [
+      { name: 'name', label: 'Name', short: 'Name' },
+      { name: 'kind', label: 'Kind', short: 'Kind' },
+      { name: 'vet', label: 'Vet', short: 'Vet' },
+      { name: 'care', label: 'Food and medicines', short: 'Food and medicines', multi: true },
+      { name: 'who', label: 'Who takes them', short: 'Who takes them' },
+      NOTES
+    ] }
+];
+
+const TEXT_SECTIONS = {
+  start: { key: 'start', title: 'Start here',
+    intro: 'What to do in the first days, in the owner\'s words: who to tell first, what must not lapse, where the papers are.',
+    label: 'Start here', empty: 'Nothing written yet.' },
+  wishes: { key: 'wishes', title: 'Wishes',
+    intro: 'Funeral or memorial, burial or cremation, organ donation, obituary, notes to the family.',
+    label: 'Wishes', empty: 'Nothing written yet.' }
+};
+
+// Every part in the order the notebook shows them.
+const ALL_PARTS = [
+  { key: 'start', title: TEXT_SECTIONS.start.title, text: true, section: TEXT_SECTIONS.start },
+  ...CARD_SECTIONS.map((s) => ({ key: s.key, title: s.title, text: false, section: s })),
+  { key: 'wishes', title: TEXT_SECTIONS.wishes.title, text: true, section: TEXT_SECTIONS.wishes }
+];
+
+const STEPS = [
+  'Get at least ten certified copies of the death certificate (the funeral home usually orders them).',
+  'Find the will and any trust; call the lawyer named under People.',
+  'Secure the home, vehicles and valuables; keep insurance paid.',
+  'Tell Social Security and any pension; return payments not due.',
+  'Tell the banks, card companies and investment firms; ask what each needs.',
+  'Forward the mail; keep paying the bills that keep the home safe (utilities, insurance, mortgage).',
+  'Make a list of everything owned and owed, using this notebook.',
+  'Ask the lawyer whether probate is needed and how to open an estate bank account.',
+  'Tell the three credit bureaus and close credit cards and online accounts.',
+  'File the final tax return and any estate return; keep records of every payment made for the estate.',
+  'Pay debts before giving anything away; then distribute as the will says.'
+];
+const STEPS_NOTE = 'This list is general guidance, not legal advice. Rules differ from state to state: ask a lawyer what applies here.';
+
+// ---------------------------------------------------------------------------
+// Reading a notebook back, including one saved by step 3.
+
+// Step 3's money kinds, and where each goes. A kind that clearly fits a new category goes there;
+// any other goes to "Other" of the part it belongs to. Whenever the new kind is not word for word
+// the old one, the old wording is kept in the notes ("Was listed as: ..."), so nothing is
+// guessed silently and nothing is lost.
+const MONEY_KIND_MAP = {
+  'Bank account': { part: 'money', category: 'Other' },
+  'Credit or debit card': { part: 'money', category: 'Other' },
+  'Loan or mortgage': { part: 'debts', category: 'Other regular bill' },
+  'Investment': { part: 'money', category: 'Investment or brokerage account' },
+  'Pension': { part: 'money', category: 'Pension' },
+  'Insurance': { part: 'insurance', category: 'Other' },
+  'Bill paid regularly': { part: 'debts', category: 'Other regular bill' },
+  'Other': { part: 'money', category: 'Other' },
+  '': { part: 'money', category: 'Other' }
+};
+// The category a step-3 card of these parts gets (step 3 had no categories).
+const EARLIER_CATEGORY = { people: 'Other', online: 'Other online account', attachments: 'Other' };
+
+const str = (v) => (typeof v === 'string' ? v : '');
+const isObj = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
+const list = (v) => (Array.isArray(v) ? v.filter(isObj) : []);
+const joinNotes = (...lines) => lines.filter((l) => l !== '').join('\n');
+const isEarlierCard = (c) => typeof c.category !== 'string';
+
+// A step-3 money card: { institution, kind, number, paid, notes } -> its new part and card.
+function migrateMoney(c) {
+  const kind = str(c.kind);
+  const to = MONEY_KIND_MAP[kind] || { part: 'money', category: 'Other' };
+  const card = Object.assign({}, c);
+  delete card.kind; delete card.number; delete card.paid;
+  const listed = kind && kind !== to.category ? 'Was listed as: ' + kind : '';
+  const inst = str(c.institution), num = str(c.number), paid = str(c.paid), notes = str(c.notes);
+  card.category = to.category;
+  if (to.part === 'debts') {
+    delete card.institution;
+    Object.assign(card, { payee: inst, account: num, from: paid, notes: joinNotes(listed, notes) });
+  } else if (to.part === 'insurance') {
+    delete card.institution;
+    Object.assign(card, { company: inst, policy: num, premium: paid, notes: joinNotes(listed, notes) });
+  } else {
+    Object.assign(card, { institution: inst, account: num, notes: joinNotes(listed, paid ? 'How it is paid: ' + paid : '', notes) });
+  }
+  return { part: to.part, card };
+}
+
+// A step-3 home card: { item, details, notes } -> a Home and property card, kind "Other".
+function migrateHome(c) {
+  const card = Object.assign({}, c);
+  delete card.item; delete card.details;
+  const details = str(c.details);
+  card.category = 'Other';
+  card.what = str(c.item);
+  card.notes = joinNotes(details ? 'Details: ' + details : '', str(c.notes));
+  return card;
+}
+
+// True when the notebook was saved by an earlier build (step 3 or the trial): opening it
+// rearranges it, and the page says so.
+function isEarlierShape(raw) {
+  const d = isObj(raw) ? raw : {};
+  if (list(d.home).length) return true;
+  return ['people', 'money', 'online', 'attachments'].some((k) => list(d[k]).some(isEarlierCard));
+}
+
+function emptyData() {
+  return normalizeData({});
+}
+
+// The data object as the page works with it: every part present and of the right kind, an
+// earlier notebook's entries moved into the new parts. The same input always gives the same
+// output, and normalizeData(normalizeData(x)) equals normalizeData(x). Anything else in the
+// object (a key this version does not know, the locked copy's _rk) is left out; other fields of
+// an entry are kept. An entry with no id gets one made from its part and place.
+function normalizeData(raw) {
+  const d = isObj(raw) ? raw : {};
+  const src = {};
+  for (const s of CARD_SECTIONS) src[s.key] = list(d[s.key]);
+  // Step 3's money cards go to Money, Debts or Insurance; its home cards to Home and property.
+  const money = [];
+  for (const c of src.money) {
+    if (!isEarlierCard(c)) { money.push(c); continue; }
+    const m = migrateMoney(c);
+    if (m.part === 'money') money.push(m.card); else src[m.part] = src[m.part].concat([m.card]);
+  }
+  src.money = money;
+  src.property = src.property.concat(list(d.home).map(migrateHome));
+  for (const k of Object.keys(EARLIER_CATEGORY)) {
+    src[k] = src[k].map((c) => (isEarlierCard(c) ? Object.assign({}, c, { category: EARLIER_CATEGORY[k] }) : c));
+  }
+  const taken = new Set();
+  for (const s of CARD_SECTIONS) for (const c of src[s.key]) if (typeof c.id === 'string' && c.id) taken.add(c.id);
+  const out = { start: str(d.start) };
+  for (const s of CARD_SECTIONS) {
+    out[s.key] = src[s.key].map((c, i) => {
+      let id = typeof c.id === 'string' && c.id ? c.id : '';
+      for (let n = i + 1; !id; n++) if (!taken.has(s.key + '-' + n)) { id = s.key + '-' + n; taken.add(id); }
+      const card = Object.assign({}, c, { id });
+      if (s.categories) card.category = str(c.category);
+      for (const f of s.fields) card[f.name] = str(c[f.name]);
+      if (s.files) {
+        card.type = str(c.type); card.added = str(c.added);
+        card.size = Number.isSafeInteger(c.size) && c.size >= 0 ? c.size : 0;
+      }
+      return card;
+    });
+  }
+  out.wishes = str(d.wishes);
+  out.none = Array.isArray(d.none) ? [...new Set(d.none.filter((x) => typeof x === 'string' && x))] : [];
+  out.steps = Array.isArray(d.steps)
+    ? [...new Set(d.steps.filter((n) => Number.isInteger(n) && n >= 1 && n <= STEPS.length))].sort((a, b) => a - b) : [];
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// The checklist: every category of every part (a part without categories is one row) is
+// filled in, marked "none" by the owner, or not done yet. Something written always counts as
+// filled in, even where "none" was marked before.
+function rowId(key, category) { return category == null ? key : key + '/' + category; }
+
+// Catch-all choices in a dropdown: an entry may use them, but they are not rows of the checklist, because
+// nobody can say "none" to "Other" (the Owner's lead, 2026-12-12: the 102-row list asked about each "Other").
+const CATCH_ALL = new Set(['Other', 'Other regular bill', 'Other income', 'Other service', 'Other online account']);
+
+function checklist(data) {
+  const none = new Set(data.none || []);
+  const parts = ALL_PARTS.map((p) => {
+    const rows = [];
+    let unsorted = 0;
+    if (p.text) {
+      rows.push({ id: rowId(p.key), label: p.title, filled: data[p.key] !== '' ? 1 : 0 });
+    } else if (p.section.categories) {
+      const cards = data[p.key];
+      for (const c of p.section.categories) if (!CATCH_ALL.has(c)) rows.push({ id: rowId(p.key, c), label: c, category: c, filled: cards.filter((x) => x.category === c).length });
+      unsorted = cards.filter((x) => p.section.categories.indexOf(x.category) < 0).length;
+    } else {
+      rows.push({ id: rowId(p.key), label: p.title, filled: data[p.key].length });
+    }
+    for (const r of rows) r.state = r.filled ? 'filled' : none.has(r.id) ? 'none' : 'todo';
+    const count = (st) => rows.filter((r) => r.state === st).length;
+    return { key: p.key, title: p.title, rows, unsorted, filled: count('filled'), none: count('none'), todo: count('todo'), total: rows.length };
+  });
+  const sum = (k) => parts.reduce((a, p) => a + p[k], 0);
+  return { parts, filled: sum('filled'), none: sum('none'), todo: sum('todo'), total: sum('total'), done: sum('filled') + sum('none') };
+}
+
+// ---------------------------------------------------------------------------
+// Search.
+
+// Where a word is found in a text: [start, end] pairs, not overlapping, capital or small
+// letters alike. The search is the whole of what was typed, spaces at its ends dropped.
+function matchRanges(text, query) {
+  const q = String(query || '').trim();
+  const t = str(text);
+  if (!q || !t) return [];
+  const re = new RegExp(q.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'giu');
+  const out = [];
+  let m;
+  while ((m = re.exec(t)) !== null) {
+    if (m[0].length === 0) { re.lastIndex++; continue; }
+    out.push([m.index, m.index + m[0].length]);
+  }
+  return out;
+}
+
+function matches(text, query) {
+  return matchRanges(text, query).length > 0;
+}
+
+// An entry matches on its kind or any field but a secret one.
+function cardMatches(section, card, query) {
+  return (!!section.categories && matches(card.category, query)) || section.fields.some((f) => !f.secret && matches(card[f.name], query));
+}
+
+// What a search finds in the whole notebook: for each part, the ids of the entries found
+// (or, for a text part, whether its text matches), and the total count.
+function searchNotebook(data, query) {
+  const found = { count: 0 };
+  for (const k of Object.keys(TEXT_SECTIONS)) {
+    found[k] = matches(data[k], query);
+    if (found[k]) found.count++;
+  }
+  for (const s of CARD_SECTIONS) {
+    found[s.key] = data[s.key].filter((c) => cardMatches(s, c, query)).map((c) => c.id);
+    found.count += found[s.key].length;
+  }
+  return found;
+}
+
+// ---- src/app.js
+// Just In Case: the screens. Plain words on screen; never "encrypt" and the like.
+// Built from DOM nodes with textContent only (no HTML strings from user data).
+
+
+
+
+
+const HASH = new URLSearchParams(location.hash.slice(1));
+const IDLE_SECONDS = Math.max(1, Math.min(300, parseInt(HASH.get('idle') || '300', 10) || 300));
+const PARTS = readPageParts();
+const APP = document.getElementById('app');
+
+const S = {
+  // #route=download in the page address makes it save by download even where it could save
+  // straight to the file (the browser test uses it: headless Chromium has no file box).
+  forceDownload: HASH.get('route') === 'download',
+  store: null,
+  vaultText: null,      // the locked notebook as last opened or saved
+  pendingText: null,    // a locked copy of changes not yet saved, made when it locked itself
+  session: null,
+  data: null,
+  files: null,
+  dirty: false,
+  idleTimer: null,
+  urls: [],
+  // What is being changed: a card's id, 'new:<part key>', or 'text:start' / 'text:wishes'.
+  editing: null,
+  preset: null,         // the kind a new card starts with, when it was added from the checklist
+  attachTo: null,       // the document whose "Attach a copy" opened the file box
+  page: 'notebook',     // the page of the main screen: 'notebook', 'checklist' or 'steps'
+  confirmDelete: null,
+  query: '',            // the search box
+  lastSave: null,
+  notice: null,
+  rkPending: null,      // the new recovery key, only while its first-run page is on screen
+  // A password change in progress: { session (the new keys), stage: 'key' | 'saving' | 'confirm', text }.
+  // Offered only when nothing is unsaved; S.session switches to the new keys only once the
+  // notebook is saved with them, so a locked unsaved copy is always sealed like the file on the drive.
+  change: null,
+  changeNote: null,     // { before, after }: what to say on the unlock screen and after unlocking, about a change
+  changeNotice: null,   // the notice on screen, when it is about a password change (carried over a lock)
+  // While the page waits on something (a save, a seal, an unlock, new keys, a file being read),
+  // busy is above 0: a lock asked for meanwhile is held in lockAsked and runs once the wait is
+  // over, the screen takes no input, and leaving the page warns. See held().
+  busy: 0,
+  lockAsked: null,
+  wantFocus: null,
+  view: 0,              // counts every screen drawn
+  pendingFailed: false, // an unlock of the locked unsaved copy has failed at least once
+  formIdleTimer: null
+};
+
+// ---------------------------------------------------------------------------
+// Small helpers.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  if (props) {
+    for (const k of Object.keys(props)) {
+      const v = props[k];
+      if (v == null || v === false) continue;
+      if (k === 'class') el.className = v;
+      else if (k === 'text') el.textContent = v;
+      else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+      else if (v === true) el.setAttribute(k, '');
+      else el.setAttribute(k, String(v));
+    }
+  }
+  for (const c of kids.flat(Infinity)) {
+    if (c == null || c === false) continue;
+    el.append(c instanceof Node ? c : String(c));
+  }
+  return el;
+}
+
+function show(...nodes) {
+  S.view++;
+  for (const u of S.urls) URL.revokeObjectURL(u);
+  S.urls = [];
+  APP.replaceChildren(...nodes.filter((n) => n != null && n !== false));
+  const head = APP.querySelector('h1');
+  if (head) { head.setAttribute('tabindex', '-1'); focusEl(head); }
+  window.scrollTo(0, 0);
+}
+
+// Focus now, or when the page takes input again (nothing can take focus while APP is inert).
+function focusEl(el) {
+  S.wantFocus = el;
+  if (!APP.inert) el.focus();
+}
+
+// Every wait in the page goes through here. A lock asked for during the wait (idle, hidden,
+// the Lock button) does not run in the middle of it: it runs once, after the wait and what
+// follows it (the new session, the saved text, the message) have all been set together.
+async function held(fn) {
+  S.busy++;
+  APP.inert = true;
+  try {
+    return await fn();
+  } finally {
+    S.busy--;
+    if (!S.busy) {
+      APP.inert = false;
+      if (S.wantFocus && S.wantFocus.isConnected) S.wantFocus.focus();
+      const reason = S.lockAsked;
+      S.lockAsked = null;
+      if (reason) lock(reason);
+    }
+  }
+}
+
+function setChangeNotice(text) { S.notice = text; S.changeNotice = text; }
+
+function field(id, label, input, hint) {
+  return h('div', { class: 'field' },
+    h('label', { for: id, text: label }),
+    hint ? h('p', { class: 'hint', id: id + '-hint', text: hint }) : null,
+    input);
+}
+
+function today() {
+  const d = new Date();
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+
+function timeNow() {
+  return new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+}
+
+function sizeText(n) {
+  if (n < 1024) return n + ' bytes';
+  if (n < 1024 * 1024) return Math.round(n / 1024) + ' KB';
+  return (n / (1024 * 1024)).toFixed(1) + ' MB';
+}
+
+function makeStore() {
+  S.store = createStore({ parts: PARTS, forceDownload: S.forceDownload });
+}
+
+function routeLine() {
+  return h('p', { id: 'route', class: 'route', 'data-route': S.store.route }, S.store.describe());
+}
+
+// ---------------------------------------------------------------------------
+// Start (no notebook yet in this file).
+function renderStart(message) {
+  makeStore();
+  show(
+    h('h1', { text: 'Just In Case' }),
+    h('p', { class: 'lead', text: 'A locked notebook for the things your family would need to know if you could not tell them.' }),
+    message ? h('p', { class: 'error', role: 'alert', id: 'start-error', text: message }) : null,
+    h('p', { id: 'start-empty', text: 'There is no notebook in this file yet. If you expected one, this is not the right file: open "Open Just In Case" from the flash drive that holds the notebook.' }),
+    h('div', { class: 'actions' },
+      h('button', { type: 'button', id: 'start-new', class: 'primary', onclick: renderCreate, text: 'Start a new notebook' })),
+    routeLine());
+}
+
+// Forget everything about the notebook that was open before (another one is being made).
+function forgetNotebook() {
+  S.change = null; S.changeNote = null; S.changeNotice = null; S.pendingFailed = false; S.rkPending = null;
+  S.lastSave = null; S.notice = null; S.editing = null; S.confirmDelete = null; S.query = '';
+  S.page = 'notebook'; S.preset = null; S.attachTo = null;
+}
+
+// ---------------------------------------------------------------------------
+// First run: choose a password.
+function renderCreate() {
+  const pw1 = h('input', { type: 'password', id: 'pw1', autocomplete: 'new-password', 'aria-describedby': 'pw-hint' });
+  const pw2 = h('input', { type: 'password', id: 'pw2', autocomplete: 'new-password' });
+  const hint = h('p', { id: 'pw-hint', class: 'hint', 'aria-live': 'polite', text: passwordHint('').text });
+  const err = h('p', { id: 'create-error', class: 'error', role: 'alert' });
+  const btn = h('button', { type: 'submit', id: 'create-continue', class: 'primary', text: 'Continue' });
+  pw1.addEventListener('input', () => { hint.textContent = passwordHint(pw1.value).text; err.textContent = ''; });
+  pw2.addEventListener('input', () => { err.textContent = ''; });
+  const showBox = h('input', { type: 'checkbox', id: 'show-pw', onchange: (e) => { pw1.type = pw2.type = e.target.checked ? 'text' : 'password'; } });
+  const form = h('form', { novalidate: true },
+    field('pw1', 'Choose a password', pw1),
+    hint,
+    field('pw2', 'Type the same password again', pw2),
+    h('div', { class: 'choice' }, showBox, h('label', { for: 'show-pw', text: 'Show what I typed' })),
+    err,
+    h('div', { class: 'actions' }, btn,
+      h('button', { type: 'button', onclick: () => renderStart(), text: 'Back' })));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (S.busy) return;
+    const a = pw1.value, b = pw2.value;
+    const rule = passwordHint(a);
+    if (!rule.ok) { err.textContent = rule.text; pw1.focus(); return; }
+    if (a !== b) { err.textContent = 'The two passwords are not the same. Please type them again.'; pw2.value = ''; pw2.focus(); return; }
+    pw1.value = ''; pw2.value = '';
+    btn.disabled = true;
+    err.textContent = '';
+    hint.textContent = 'Setting up. This takes a few seconds.';
+    await held(async () => {
+      try {
+        const { session, recoveryKey } = await createVault(a);
+        forgetNotebook();
+        S.session = session;
+        S.data = emptyData();
+        S.files = new Map();
+        S.dirty = true;
+        S.vaultText = null;
+        S.pendingText = null;
+        makeStore();
+        startIdle();
+        renderRecoveryKey(recoveryKey);
+      } catch (ex) {
+        btn.disabled = false;
+        err.textContent = ex instanceof VaultError ? ex.message : 'Something went wrong. Please try again.';
+      }
+    });
+  });
+  show(
+    h('h1', { text: 'Choose a password' }),
+    h('p', { text: 'This password unlocks the notebook. Pick something you will remember, at least 12 characters long.' }),
+    form);
+  pw1.focus();
+  startFormIdle();
+}
+
+// ---------------------------------------------------------------------------
+// The recovery key, shown once, with a Print button. With newSession, this is the new key
+// of a password change: ticking "I have printed" lets the person save the notebook at once
+// with the new keys, by the same Save; nothing changes unless that save succeeds.
+const CHANGE_DONE = 'The password is changed and saved. The old recovery key page no longer works: destroy it now and keep the new one with the will and POA papers. ' +
+  'Older backup copies still open with the old password and old key: replace each with a fresh backup.';
+const changeVoid = (why) => why + ' Nothing was changed: the old password and the old recovery key still work, and the new recovery key opens nothing. If you printed the new key page, destroy it.';
+// Download route: the new copy in Downloads opens with the new keys, so the new key page is
+// never called useless while that copy may exist; it is deleted before the new page is destroyed.
+const IN_DOWNLOADS = 'The new copy already in your Downloads folder opens with the NEW password and the NEW recovery key. Delete it now, before you destroy the printed new key page.';
+const CHANGE_NOT_COPIED = 'The new copy was not put on the flash drive, so nothing was changed there: the old password and the old recovery key still work. ' + IN_DOWNLOADS;
+const CHANGE_UNSURE = 'The page locked before you said the new copy is on the flash drive. If you did not put it there, the flash drive still opens with the old password and the old recovery key. ' +
+  'The new copy in your Downloads folder opens with the NEW password and the NEW recovery key: delete it, and only then destroy the printed new key page. ' +
+  'If you did put it there, the flash drive now opens only with the new password and the new recovery key: close this page and open the notebook from the flash drive again.';
+const CHANGE_DONE_LOCKED = 'The password was changed and saved before the page locked. Unlock with the new password or the new recovery key.';
+
+function renderRecoveryKey(key, newSession) {
+  const change = !!newSession;
+  if (change && S.dirty) { S.notice = SAVE_FIRST; renderMain('save'); return; }
+  const groups = key.split(' ');
+  const done = h('input', { type: 'checkbox', id: 'rk-done' });
+  const cont = h('button', { type: 'button', id: 'rk-continue', class: 'primary', disabled: true, text: change ? 'Save the notebook now with the new password' : 'Continue' });
+  const record = change ? (S.change = { session: newSession, stage: 'key' }) : null;
+  if (!change) S.rkPending = key;
+  done.addEventListener('change', () => { cont.disabled = !done.checked; });
+  cont.addEventListener('click', () => {
+    if (change) { finishChange(record); return; }
+    S.rkPending = null;
+    S.notice = 'Your notebook is ready. Nothing is on the flash drive until you press Save.';
+    renderMain();
+  });
+  const cancel = change
+    ? h('button', { type: 'button', id: 'rk-cancel', text: 'Cancel: keep the old password and recovery key', onclick: () => {
+      S.change = null;
+      setChangeNotice(changeVoid('The password change was cancelled.'));
+      renderMain('change-pw');
+    } })
+    : null;
+  show(
+    h('div', { class: 'print-sheet', id: 'rk-sheet' },
+      h('h1', { text: change ? 'Your new recovery key' : 'Your recovery key' }),
+      h('p', { class: 'print-only', text: 'Just In Case: recovery key' }),
+      // Printed: never tells anyone to destroy anything (the old page stays valid until the save).
+      change ? h('p', { class: 'keep', id: 'rk-replaces', text: 'This replaces any earlier recovery key page once the notebook has been saved with the new password.' }) : null,
+      h('p', { text: 'If the password is ever forgotten, this key unlocks the notebook instead.' }),
+      h('p', { class: 'rk', id: 'rk', 'aria-label': 'Recovery key: ' + groups.map((g) => g.split('').join(' ')).join(', ') },
+        groups.map((g) => h('span', { class: 'rk-group', text: g }))),
+      h('p', { class: 'keep', text: 'Keep this page with the will and POA papers' }),
+      h('p', { text: 'Anyone who has this key can unlock the notebook, so keep it as safe as the will itself.' }),
+      h('p', { class: 'print-only', text: 'Whose notebook: ______________________    Made on: ' + today() }),
+      h('p', { class: 'print-only', text: 'To use it: plug in the flash drive, double-click "Open Just In Case", choose "Use the recovery key", and type the key. Capital or small letters both work.' })),
+    change ? h('div', { class: 'notice no-print', id: 'rk-change-notes' },
+      h('p', { text: 'This is the NEW recovery key. The old password and the old recovery key still work until the notebook is saved, and this new key opens nothing until then. Keep the old recovery key page for now.' }),
+      h('p', { text: 'Print this page now. Then tick the box and press "Save the notebook now with the new password".' +
+        (S.store.direct ? '' : ' This browser saves by download, so you will then copy the new file onto the flash drive.') })) : null,
+    h('div', { class: 'actions no-print' },
+      h('button', { type: 'button', id: 'rk-print', onclick: () => window.print(), text: 'Print this page' })),
+    h('div', { class: 'choice no-print' }, done, h('label', { for: 'rk-done', text: 'I have printed this page or written the key down' })),
+    h('div', { class: 'actions no-print' }, cont, cancel));
+}
+
+// The save that finishes a password change: the same Save, with the new keys. Only when it
+// succeeds (and, by download, once the person says the copy is on the flash drive) does the
+// page switch to the new keys. It runs held: a lock asked for meanwhile waits for the outcome.
+async function finishChange(change) {
+  if (S.busy || S.change !== change || change.stage !== 'key' || !S.session) return;
+  change.stage = 'saving';
+  const payload = currentPayload();
+  show(h('h1', { text: 'Saving with the new password' }),
+    h('p', { id: 'change-status', 'aria-live': 'polite', text: 'Saving. This takes a few seconds. Keep the old recovery key page until this is done.' }));
+  await held(async () => {
+    let text = null, r = null, failure = null;
+    try {
+      text = await sealVault(change.session, payload);
+      r = await S.store.save(text, change.session.header.vaultId);
+    } catch (ex) {
+      failure = ex instanceof StoreError ? ex.message : 'Saving did not work.';
+    }
+    payload.fill(0);
+    if (failure || r.route === 'cancelled') {
+      S.change = null;
+      setChangeNotice(changeVoid(failure || 'Saving was cancelled, so the new password was not saved.'));
+      renderMain('change-pw');
+      return;
+    }
+    if (r.route === 'direct') { applyChange(change, text, 'Saved to "' + r.name + '" at ' + timeNow() + '.'); return; }
+    change.stage = 'confirm';
+    change.text = text;
+    renderCopyToDrive(change);
+  });
+}
+
+// The one place the page takes up the new keys: the session, the saved text and the message together.
+function applyChange(change, text, lastSave) {
+  S.vaultText = text;
+  S.session = change.session;
+  S.lastSave = lastSave;
+  S.change = null;
+  S.dirty = false;
+  S.changeNote = null;
+  setChangeNotice(CHANGE_DONE);
+  renderMain('save');
+}
+
+// Download route: the new file is in Downloads, not yet on the flash drive. The change holds
+// only once the person says it is there.
+function renderCopyToDrive(change) {
+  const name = S.store.fileName;
+  const done = h('input', { type: 'checkbox', id: 'copy-done' });
+  const ok = h('button', { type: 'button', id: 'copy-confirm', class: 'primary', disabled: true, text: 'Done',
+    onclick: () => { if (S.change === change) applyChange(change, change.text, 'Saved with the new password at ' + timeNow() + ' (by download).'); } });
+  done.addEventListener('change', () => { ok.disabled = !done.checked; });
+  show(h('h1', { text: 'Put the new copy on the flash drive' }),
+    h('p', { text: 'Your browser has put a new copy named "' + name + '" in your Downloads folder. (It may add a number, like "' + name.replace(/(\.[a-z]+)$/, ' (1)$1') + '".) Copy it onto the flash drive in place of the old one.' }),
+    h('p', { text: 'Until you do, the flash drive still opens only with the old password and the old recovery key. Keep the old recovery key page until then.' }),
+    h('div', { class: 'choice' }, done, h('label', { for: 'copy-done', text: 'I have put the new copy on the flash drive in place of the old one' })),
+    h('div', { class: 'actions' }, ok,
+      h('button', { type: 'button', id: 'copy-not-done', text: 'I could not do it: keep the old password', onclick: () => {
+        if (S.change !== change) return;
+        S.change = null;
+        setChangeNotice(CHANGE_NOT_COPIED);
+        renderMain('change-pw');
+      } })));
+}
+
+// ---------------------------------------------------------------------------
+// Unlock.
+// The locked copy is always sealed with the keys of the notebook last opened or saved here
+// (a password change takes hold only by saving), so its password or its recovery key opens it.
+function pendingHelp() {
+  return 'The changes that are not saved yet are still here, locked. The password or the recovery key that was in use when the page locked opens them.' +
+    ' The saved notebook on the flash drive was not opened.';
+}
+
+function renderUnlock(message, useKey, opts = {}) {
+  makeStore();
+  const err = h('p', { id: 'unlock-error', class: 'error', role: 'alert', text: opts.error || '' });
+  const status = h('p', { id: 'unlock-status', class: 'hint', 'aria-live': 'polite' });
+  const input = useKey
+    ? h('input', { type: 'text', id: 'unlock-key', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters', class: 'mono', 'aria-describedby': 'key-hint' })
+    : h('input', { type: 'password', id: 'unlock-pw', autocomplete: 'current-password' });
+  const btn = h('button', { type: 'submit', id: 'unlock-btn', class: 'primary', text: 'Unlock' });
+  const form = h('form', { novalidate: true },
+    useKey
+      ? field('unlock-key', 'Recovery key', input, 'Type the 28 letters and numbers from the printed page. Spaces and small letters are fine.')
+      : field('unlock-pw', 'Password', input),
+    err, status,
+    h('div', { class: 'actions' }, btn,
+      h('button', { type: 'button', id: 'toggle-key', onclick: () => renderUnlock(message, !useKey),
+        text: useKey ? 'Use the password instead' : 'Use the recovery key' })));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (S.busy) return;
+    const value = input.value;
+    if (!value) { err.textContent = useKey ? 'Please type the recovery key.' : 'Please type the password.'; return; }
+    btn.disabled = true;
+    err.textContent = '';
+    status.textContent = 'Unlocking. This takes a few seconds.';
+    const secret = useKey ? { recoveryKey: value } : { password: value };
+    input.value = ''; // never left on screen, whether it works or not
+    await held(async () => {
+      try {
+        await unlockWith(secret);
+      } catch (ex) {
+        const text = ex instanceof VaultError ? ex.message : 'That did not unlock the notebook. Please check what you typed and try again.';
+        if (S.pendingText) {
+          // Never fall back to the saved file: keep the locked unsaved copy and say so.
+          S.pendingFailed = true;
+          renderUnlock(message, useKey, { error: text });
+          return;
+        }
+        btn.disabled = false;
+        status.textContent = '';
+        err.textContent = text;
+        focusEl(input);
+      }
+    });
+  });
+  let discard = null;
+  if (S.pendingText && S.pendingFailed) {
+    const what = S.vaultText ? 'Discard the unsaved changes and open the saved notebook' : 'Discard the unsaved notebook and start again';
+    discard = opts.confirmDiscard
+      ? h('div', { class: 'notice', id: 'discard-box' },
+        h('p', { text: 'This throws away every change made since the last Save' + (S.vaultText ? '' : ' (the notebook was never saved)') + '. It cannot be undone.' }),
+        h('div', { class: 'actions' },
+          h('button', { type: 'button', id: 'discard-confirm', class: 'danger', text: 'Yes, discard the unsaved changes', onclick: () => {
+            S.pendingText = null; S.pendingFailed = false;
+            if (S.vaultText) renderUnlock('The unsaved changes were thrown away. Unlock the saved notebook.');
+            else renderStart();
+          } }),
+          h('button', { type: 'button', id: 'discard-keep', text: 'Keep them', onclick: () => renderUnlock(message, useKey) })))
+      : h('div', { class: 'actions' }, h('button', { type: 'button', id: 'discard-pending', class: 'danger', text: what,
+        onclick: () => renderUnlock(message, useKey, { confirmDiscard: true }) }));
+  }
+  show(
+    h('h1', { text: 'This notebook is locked' }),
+    message ? h('p', { class: 'notice', id: 'lock-reason', text: message }) : null,
+    S.changeNote && S.changeNote.before ? h('p', { class: 'notice', id: 'change-note', text: S.changeNote.before }) : null,
+    S.pendingText && !S.pendingFailed ? h('p', { class: 'notice', id: 'pending-note', text: 'Changes that were not saved yet are kept, locked, until this page is closed. Unlock to save them.' }) : null,
+    S.pendingText && S.pendingFailed ? h('p', { class: 'notice', id: 'pending-help', text: pendingHelp() }) : null,
+    form,
+    discard,
+    routeLine());
+  focusEl(opts.confirmDiscard ? document.getElementById('discard-keep') : input);
+  startFormIdle();
+}
+
+// With a locked unsaved copy, only that copy is tried: a failure is a failure, and the
+// saved file is never opened in its place (that would silently drop the unsaved changes).
+async function unlockWith(secret) {
+  const fromPending = !!S.pendingText;
+  const opened = await openVault(fromPending ? S.pendingText : S.vaultText, secret);
+  const { data, files } = decodePayload(opened.payload);
+  S.session = opened.session;
+  // A recovery key waiting to be printed belongs to one notebook: it comes back only from that
+  // notebook's own locked copy (_rk below), never carried over from anything shown before.
+  S.rkPending = null;
+  S.change = null;
+  // Every part is optional: one missing from the file opens empty, and a notebook saved by an
+  // earlier build (step 3, or the trial) is sorted into the new parts with nothing dropped
+  // (src/notebook.js, normalizeData). The file format is unchanged (version 1).
+  const earlier = isEarlierShape(data);
+  S.data = normalizeData(data);
+  S.files = new Map(files.map((f) => [f.id, f.bytes]));
+  S.dirty = fromPending;
+  S.pendingText = null;
+  S.pendingFailed = false;
+  S.editing = null;
+  S.confirmDelete = null;
+  S.query = '';
+  S.page = 'notebook'; S.preset = null; S.attachTo = null;
+  clearTimeout(S.formIdleTimer);
+  const notes = [];
+  if (fromPending) notes.push('Your changes that were not saved yet are back. Remember to press Save.');
+  if (earlier) notes.push(EARLIER_NOTE);
+  const changeAfter = S.changeNote && S.changeNote.after;
+  if (changeAfter) notes.push(changeAfter);
+  S.changeNote = null;
+  if (opened.session.unlockSlot === 'recovery') notes.push('You unlocked this with the recovery key. You can choose a new password with "Change password"' + (fromPending ? ', after pressing Save.' : '.'));
+  S.notice = notes.join(' ') || null;
+  S.changeNotice = changeAfter ? S.notice : null;
+  startIdle();
+  if (fromPending && typeof data._rk === 'string') {
+    renderRecoveryKey(data._rk); // never part of S.data (normalizeData leaves it out)
+    return;
+  }
+  renderMain();
+}
+
+// ---------------------------------------------------------------------------
+// Main screen: the toolbar, the menu of the parts, and one of three pages: the notebook itself
+// (the search box and every part), the checklist, and the executor's first steps.
+function markDirty() { S.dirty = true; }
+const SAVE_FIRST = 'Press Save first. The password can be changed only when everything is saved.';
+const EARLIER_NOTE = 'This notebook was written with an earlier version of Just In Case. Everything in it is kept, now sorted into the new parts. ' +
+  'Entries whose kind could not be told are under "Other", with the old wording in their notes. Nothing on the flash drive changes until you press Save.';
+
+function newId() { return b64encode(randomBytes(9)).replace(/[+/]/g, 'x'); }
+
+function saveStateLine() {
+  let text;
+  if (S.dirty) text = 'You have changes that are not saved yet.';
+  else if (S.lastSave) text = S.lastSave;
+  else text = 'No changes since it was unlocked.';
+  return h('p', { id: 'save-state', class: S.dirty ? 'unsaved' : 'saved', 'aria-live': 'polite', text });
+}
+
+function renderMain(focusId) {
+  const toolbar = h('div', { class: 'toolbar', role: 'group', 'aria-label': 'Notebook' },
+    h('button', { type: 'button', id: 'save', class: 'primary', onclick: doSave, text: 'Save' }),
+    h('button', { type: 'button', id: 'lock', onclick: () => lock('manual'), text: 'Lock' }),
+    h('button', { type: 'button', id: 'backup', onclick: doBackup, text: 'Make a backup copy' }),
+    h('button', { type: 'button', id: 'print-all', onclick: renderPrint, text: 'Print everything' }),
+    // Changing the password is offered only when everything is saved.
+    S.dirty
+      ? h('button', { type: 'button', id: 'change-pw', 'data-state': 'save-first', text: 'Change password: press Save first',
+        onclick: () => { S.notice = SAVE_FIRST; renderMain('save'); } })
+      : h('button', { type: 'button', id: 'change-pw', onclick: renderChangePassword, text: 'Change password' }));
+  const list = checklist(S.data);
+  const body = S.page === 'checklist' ? [checklistView(list)]
+    : S.page === 'steps' ? [stepsView()]
+      : [searchBox(), h('div', { id: 'sections' }, buildSections())];
+  show(
+    h('header', { class: 'top' },
+      h('h1', { text: 'Just In Case' }),
+      h('p', { class: 'status', text: 'Unlocked. It locks itself after 5 minutes untouched.' }),
+      toolbar,
+      saveStateLine(),
+      S.notice ? h('div', { class: 'notice', id: 'notice', role: 'status' }, S.notice.split('\n').map((l) => h('p', { text: l }))) : null,
+      routeLine()),
+    h('div', { class: 'layout' },
+      partsMenu(list),
+      h('div', { class: 'content', id: 'content' }, body)));
+  if (focusId) { const el = document.getElementById(focusId); if (el) focusEl(el); }
+}
+
+// Start a change (a card's id, 'new:<part>', 'text:<part>'), with a kind chosen in advance for a new card.
+function startEdit(what, focusId, preset) {
+  S.editing = what;
+  S.confirmDelete = null;
+  S.preset = preset || null;
+  renderMain(focusId);
+}
+
+function stopEdit(focusId) {
+  S.editing = null;
+  S.preset = null;
+  renderMain(focusId);
+}
+
+// ---- The menu of the parts: each part with how much of its checklist is done.
+const STATE_WORDS = { filled: 'Filled in', none: 'Marked "none"', todo: 'Not done yet' };
+
+function partState(p) {
+  if (p.total === 1) return STATE_WORDS[p.rows[0].state];
+  return (p.filled + p.none) + ' of ' + p.total + ' done';
+}
+
+function stateClass(done, total) { return done === total ? 'done' : done ? 'some' : 'todo'; }
+
+function partsMenu(list) {
+  const item = (id, label, state, cls, onclick, current) => h('li', null,
+    h('button', { type: 'button', id, class: 'menu-item state-' + cls, 'aria-current': current ? 'page' : null, onclick },
+      h('span', { class: 'menu-mark', 'aria-hidden': 'true' }),
+      h('span', { class: 'menu-label', text: label }),
+      h('span', { class: 'menu-state', text: state })));
+  const nb = S.page === 'notebook';
+  return h('nav', { class: 'menu', id: 'parts-menu', 'aria-label': 'Parts of the notebook' },
+    h('p', { class: 'menu-head', text: 'For the executor' }),
+    h('ul', null,
+      item('go-checklist', 'Checklist', list.done + ' of ' + list.total + ' done', stateClass(list.done, list.total), () => goPage('checklist'), S.page === 'checklist'),
+      item('go-steps', 'First steps', S.data.steps.length + ' of ' + STEPS.length + ' ticked', stateClass(S.data.steps.length, STEPS.length), () => goPage('steps'), S.page === 'steps')),
+    h('p', { class: 'menu-head', text: 'The notebook' }),
+    h('ul', null, list.parts.map((p) => item('go-' + p.key, p.title, partState(p), stateClass(p.filled + p.none, p.total), () => goPart(p.key), false))),
+    nb ? null : h('div', { class: 'actions' }, h('button', { type: 'button', id: 'back-notebook', onclick: () => goPart(null), text: 'Back to the notebook' })));
+}
+
+function goPage(page) {
+  S.page = page;
+  S.editing = null; S.confirmDelete = null; S.preset = null;
+  renderMain(page + '-h');
+}
+
+// Show a part of the notebook (or the top of the notebook, for null), with its heading focused.
+function goPart(key) {
+  const hiddenBySearch = key && searching() && !document.getElementById(key + '-section');
+  if (S.page !== 'notebook' || hiddenBySearch) {
+    if (S.page !== 'notebook') { S.editing = null; S.confirmDelete = null; S.preset = null; }
+    S.page = 'notebook';
+    if (hiddenBySearch) S.query = '';
+    renderMain();
+  }
+  if (!key) return;
+  const head = document.getElementById(key + '-h');
+  if (head) { head.setAttribute('tabindex', '-1'); head.scrollIntoView({ block: 'start' }); focusEl(head); }
+}
+
+// ---- The checklist: every kind of thing an executor needs to know, as filled in, marked
+// "none" by the owner, or not done yet; a summary count at the top.
+function checklistView(list) {
+  let n = 0;
+  const row = (p, r) => {
+    const i = ++n;
+    const part = ALL_PARTS.find((x) => x.key === p.key);
+    const actions = [];
+    if (r.state !== 'filled') {
+      actions.push(h('button', { type: 'button', class: 'small add-row', id: 'addrow-' + i, 'aria-label': (part.text ? 'Write: ' : 'Add: ') + r.label,
+        text: part.text ? 'Write it' : 'Add one', onclick: () => addFromChecklist(part, r) }));
+      actions.push(h('button', { type: 'button', class: 'small none-row', id: 'none-' + i, 'aria-pressed': r.state === 'none' ? 'true' : 'false',
+        'aria-label': (r.state === 'none' ? 'Undo "none": ' : 'There is none: ') + r.label,
+        text: r.state === 'none' ? 'Undo "none"' : 'There is none', onclick: () => toggleNone(r.id, 'none-' + i) }));
+    }
+    return h('li', { class: 'check-row state-' + r.state, 'data-row': r.id, id: 'row-' + i },
+      h('span', { class: 'check-mark', 'aria-hidden': 'true' }),
+      h('span', { class: 'check-label', text: r.label }),
+      h('span', { class: 'check-state', text: STATE_WORDS[r.state] + (r.filled > 1 ? ' (' + r.filled + ')' : '') }),
+      actions.length ? h('span', { class: 'check-actions' }, actions) : null);
+  };
+  return h('section', { id: 'checklist', 'aria-labelledby': 'checklist-h' },
+    h('h2', { id: 'checklist-h', tabindex: '-1', text: 'Checklist' }),
+    h('p', { text: 'Everything an executor needs to know, part by part. Each kind of thing is either filled in, or marked "none" by the owner so nobody goes looking for it.' }),
+    h('div', { class: 'summary', id: 'checklist-summary' },
+      h('p', { class: 'summary-big', id: 'checklist-done', text: list.done + ' of ' + list.total + ' done' }),
+      h('progress', { max: String(list.total), value: String(list.done), 'aria-labelledby': 'checklist-done' }),
+      h('p', { id: 'checklist-counts', text: 'Filled in: ' + list.filled + '. Marked "none": ' + list.none + '. Not done yet: ' + list.todo + '.' })),
+    list.parts.map((p) => h('section', { class: 'check-part', id: 'check-' + p.key, 'aria-labelledby': 'check-' + p.key + '-h' },
+      h('h3', { id: 'check-' + p.key + '-h' }, p.title, h('span', { class: 'check-count', text: ' ' + (p.filled + p.none) + ' of ' + p.total + ' done' })),
+      p.unsorted ? h('p', { class: 'hint', id: 'unsorted-' + p.key, text: (p.unsorted === 1 ? '1 entry has' : p.unsorted + ' entries have') + ' no kind chosen yet. Choose one with Edit in ' + p.title + '.' }) : null,
+      h('ul', { class: 'check-rows' }, p.rows.map((r) => row(p, r))))));
+}
+
+function clearNone(id) {
+  if (S.data.none.indexOf(id) < 0) return;
+  S.data.none = S.data.none.filter((x) => x !== id);
+  markDirty();
+}
+
+function toggleNone(id, focusId) {
+  S.data.none = S.data.none.indexOf(id) >= 0 ? S.data.none.filter((x) => x !== id) : S.data.none.concat([id]);
+  markDirty();
+  renderMain(focusId);
+}
+
+function addFromChecklist(part, r) {
+  S.page = 'notebook';
+  if (part.text) startEdit('text:' + part.key, part.key + '-input');
+  else startEdit('new:' + part.key, part.section.prefix + '-' + part.section.fields[0].name, r.category);
+}
+
+// ---- The executor's first steps: a list to tick off; the ticks are saved with the notebook.
+function stepsView() {
+  return h('section', { id: 'steps', 'aria-labelledby': 'steps-h' },
+    h('h2', { id: 'steps-h', tabindex: '-1', text: 'The executor\'s first steps' }),
+    h('p', { text: 'A plain list for whoever looks after things. Tick each step when it is done; the ticks are kept in the notebook when it is saved.' }),
+    h('p', { class: 'notice', id: 'steps-note', text: STEPS_NOTE }),
+    h('ol', { class: 'steps', id: 'steps-list' }, STEPS.map((s, i) => {
+      const n = i + 1;
+      const box = h('input', { type: 'checkbox', id: 'step-' + n, checked: S.data.steps.indexOf(n) >= 0 });
+      box.addEventListener('change', () => tickStep(n, box.checked));
+      return h('li', { class: 'step' }, box, h('label', { for: 'step-' + n, text: s }));
+    })));
+}
+
+function tickStep(n, on) {
+  const set = new Set(S.data.steps);
+  if (on) set.add(n); else set.delete(n);
+  S.data.steps = [...set].sort((a, b) => a - b);
+  markDirty();
+  renderMain('step-' + n);
+}
+
+// ---- Search: what is typed in the box is looked for in every part, capital or small letters
+// alike. Only what matches is shown, with the word marked. Passwords are never searched.
+// While a change is open the box waits (rebuilding the parts would throw away what is being
+// typed in it).
+function searching() { return S.query.trim() !== ''; }
+
+// A text with every place the search word is found wrapped in <mark>.
+function marked(text) {
+  const t = String(text);
+  if (!searching()) return [t];
+  const out = [];
+  let at = 0;
+  for (const [a, b] of matchRanges(t, S.query)) {
+    if (a > at) out.push(t.slice(at, a));
+    out.push(h('mark', { text: t.slice(a, b) }));
+    at = b;
+  }
+  if (at < t.length) out.push(t.slice(at));
+  return out;
+}
+
+function searchStatusText() {
+  if (S.editing) return 'Finish or cancel the change below before searching.';
+  if (!searching()) return '';
+  const n = searchNotebook(S.data, S.query).count;
+  if (!n) return 'Nothing in the notebook matches "' + S.query.trim() + '". Try another word, or clear the search to see everything.';
+  return (n === 1 ? 'Found in 1 place.' : 'Found in ' + n + ' places.') + ' Only what matches is shown below.';
+}
+
+function searchBox() {
+  const status = h('p', { id: 'search-status', class: 'hint', 'aria-live': 'polite', text: searchStatusText() });
+  const input = h('input', { type: 'search', id: 'search', value: S.query, autocomplete: 'off', spellcheck: 'false',
+    'aria-describedby': 'search-hint search-status', disabled: !!S.editing });
+  const clear = h('button', { type: 'button', id: 'search-clear', hidden: !searching(), text: 'Clear the search and show everything' });
+  const refresh = () => {
+    const box = document.getElementById('sections');
+    if (box) box.replaceChildren(...buildSections());
+    status.textContent = searchStatusText();
+    clear.hidden = !searching();
+  };
+  input.addEventListener('input', () => { S.query = input.value; refresh(); });
+  clear.addEventListener('click', () => { S.query = ''; input.value = ''; refresh(); input.focus(); });
+  return h('div', { class: 'search', role: 'search' },
+    h('label', { for: 'search', text: 'Find' }),
+    h('p', { class: 'hint', id: 'search-hint', text: 'Type a word, such as a name, a bank or a website, to find it anywhere in the notebook.' }),
+    input, status,
+    h('div', { class: 'actions' }, clear));
+}
+
+function buildSections() {
+  return ALL_PARTS.map((p) => (p.text ? textSection(p.section) : cardSection(p.section))).filter((x) => x != null);
+}
+
+// ---- Start here and Wishes: one free text each.
+function textSection(t) {
+  const value = S.data[t.key];
+  const editing = S.editing === 'text:' + t.key;
+  if (searching() && !editing && !matches(value, S.query)) return null;
+  let body;
+  if (editing) {
+    const area = h('textarea', { id: t.key + '-input', rows: '8' });
+    area.value = value;
+    const form = h('form', { class: 'text-form', novalidate: true, 'aria-label': t.title },
+      field(t.key + '-input', t.label, area),
+      h('div', { class: 'actions' },
+        h('button', { type: 'submit', id: t.key + '-done', class: 'primary', text: 'Done' }),
+        h('button', { type: 'button', id: t.key + '-cancel', onclick: () => stopEdit('write-' + t.key), text: 'Cancel' })));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const next = area.value.trim();
+      if (next !== S.data[t.key]) { S.data[t.key] = next; markDirty(); }
+      if (next) clearNone(rowId(t.key));
+      stopEdit('write-' + t.key);
+    });
+    body = form;
+  } else {
+    body = [
+      value ? h('p', { class: 'pre textblock', id: t.key + '-text' }, marked(value)) : h('p', { class: 'hint', id: t.key + '-text', text: t.empty }),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', id: 'write-' + t.key, text: value ? 'Change what is written' : 'Write here',
+          onclick: () => startEdit('text:' + t.key, t.key + '-input') }))
+    ];
+  }
+  return h('section', { 'aria-labelledby': t.key + '-h', id: t.key + '-section', class: 'part' },
+    h('h2', { id: t.key + '-h', text: t.title }),
+    h('p', { class: 'intro', text: t.intro }),
+    body);
+}
+
+// ---- The card parts (People to Pets, Documents among them): lists of entries.
+function cardLine(sec, f, c) {
+  const v = c[f.name];
+  if (f.secret) {
+    const hidden = '•'.repeat(8);
+    const span = h('span', { class: 'secret mono', id: 'secret-' + c.id, text: hidden });
+    const btn = h('button', { type: 'button', class: 'small', id: 'reveal-' + c.id, 'aria-label': 'Show the ' + f.short.toLowerCase() + ' for ' + (c[sec.fields[0].name] || sec.one), text: 'Show' });
+    btn.addEventListener('click', () => {
+      const showing = span.textContent !== hidden;
+      span.textContent = showing ? hidden : v;
+      btn.textContent = showing ? 'Show' : 'Hide';
+      btn.setAttribute('aria-label', (showing ? 'Show' : 'Hide') + ' the ' + f.short.toLowerCase() + ' for ' + (c[sec.fields[0].name] || sec.one));
+    });
+    return h('p', { class: 'secret-line' }, h('span', { class: 'k', text: f.short + ': ' }), span, ' ', btn);
+  }
+  return h('p', { class: f.multi ? 'pre' : null }, h('span', { class: 'k', text: f.short + ': ' }), marked(v));
+}
+
+// ---- Documents: an attached copy is optional. Its bytes are the payload file with the entry's id.
+function isPrintableImage(a) { return /^image\/(png|jpeg|gif|webp)$/.test(a.type || ''); }
+
+function docLines(c) {
+  const has = S.files.has(c.id);
+  return [
+    h('p', { class: 'hint', id: 'copy-text-' + c.id, text: has ? 'Copy attached: ' + sizeText(c.size) + (c.added ? ', added ' + c.added : '') : 'No copy attached.' }),
+    c.where ? null : h('p', { class: 'hint', id: 'where-text-' + c.id, text: 'Where the original is kept: not written down yet.' })
+  ];
+}
+
+function docActions(c, card) {
+  const bytes = S.files.get(c.id);
+  if (!bytes) {
+    return [h('button', { type: 'button', id: 'attach-to-' + c.id, text: 'Attach a copy', onclick: () => {
+      S.attachTo = c.id;
+      document.getElementById('attach-file').click();
+    } })];
+  }
+  const out = [];
+  if (isPrintableImage(c)) {
+    out.push(h('button', { type: 'button', id: 'show-' + c.id, onclick: () => {
+      const url = URL.createObjectURL(new Blob([bytes], { type: c.type }));
+      S.urls.push(url);
+      card.append(h('img', { src: url, alt: c.name, class: 'preview' }));
+    }, text: 'Show' }));
+  }
+  out.push(h('button', { type: 'button', id: 'open-' + c.id, onclick: () => {
+    downloadFile(bytes, c.name, c.type || 'application/octet-stream');
+    S.notice = 'A copy of "' + c.name + '" is now in your Downloads folder, not locked. On a shared computer, delete it when you are done.';
+    renderMain('open-' + c.id);
+  }, text: 'Save a copy to this computer' }));
+  return out;
+}
+
+function cardSection(sec) {
+  const items = S.data[sec.key];
+  const shown = searching() ? items.filter((c) => S.editing === c.id || cardMatches(sec, c, S.query)) : items;
+  if (searching() && !shown.length && S.editing !== 'new:' + sec.key) return null;
+  const titleField = sec.fields[0].name;
+  const focusTitle = sec.prefix + '-' + titleField;
+  const list = h('ul', { class: 'cards', id: sec.listId || sec.key + '-list' });
+  for (const c of shown) {
+    if (S.editing === c.id) { list.append(h('li', { class: 'card editing' }, cardForm(sec, c))); continue; }
+    const actions = S.confirmDelete === c.id
+      ? [h('button', { type: 'button', class: 'danger', id: 'confirm-del-' + c.id, onclick: () => deleteCard(sec, c.id), text: 'Yes, delete ' + (c[titleField] || sec.one) }),
+        h('button', { type: 'button', id: 'keep-' + c.id, onclick: () => { S.confirmDelete = null; renderMain('del-' + c.id); }, text: 'Keep' })]
+      : [h('button', { type: 'button', id: 'edit-' + c.id, onclick: () => startEdit(c.id, focusTitle), text: 'Edit' }),
+        h('button', { type: 'button', class: 'danger', id: 'del-' + c.id, onclick: () => { S.confirmDelete = c.id; renderMain('confirm-del-' + c.id); }, text: 'Delete' })];
+    const card = h('li', { class: 'card ' + sec.cardClass, 'data-id': c.id },
+      h('h3', null, marked(c[titleField] || sec.untitled)),
+      sec.categories && c.category ? h('p', { class: 'kind' }, h('span', { class: 'k', text: sec.categoryLabel + ': ' }), marked(c.category)) : null,
+      sec.fields.slice(1).filter((f) => c[f.name]).map((f) => cardLine(sec, f, c)),
+      sec.files ? docLines(c) : null);
+    card.append(h('div', { class: 'actions' }, sec.files && S.confirmDelete !== c.id ? docActions(c, card) : null, actions));
+    list.append(card);
+  }
+  const fileBox = sec.files ? h('input', { type: 'file', id: 'attach-file', class: 'visually-hidden', tabindex: '-1', onchange: onAttach }) : null;
+  return h('section', { 'aria-labelledby': sec.key + '-h', id: sec.key + '-section', class: 'part' },
+    h('h2', { id: sec.key + '-h', text: sec.title }),
+    h('p', { class: 'intro', text: sec.intro }),
+    items.length ? list : h('p', { class: 'hint', text: sec.empty }),
+    fileBox,
+    S.editing === 'new:' + sec.key ? h('div', { class: 'card editing' }, cardForm(sec, null))
+      : h('div', { class: 'actions' },
+        sec.files ? h('button', { type: 'button', id: 'attach', onclick: () => { S.attachTo = null; fileBox.click(); }, text: 'Attach a document' }) : null,
+        h('button', { type: 'button', id: sec.addId, onclick: () => startEdit('new:' + sec.key, focusTitle), text: sec.add })));
+}
+
+function cardForm(sec, c) {
+  const v = c || {};
+  const inputs = {};
+  const rows = [];
+  let kind = null;
+  if (sec.categories) {
+    const id = sec.prefix + '-category';
+    const now = c ? v.category : (S.preset || '');
+    const opts = [''].concat(sec.categories);
+    if (now && opts.indexOf(now) < 0) opts.push(now); // a kind this version does not list is kept as it is
+    kind = h('select', { id }, opts.map((o) => h('option', { value: o, text: o || '(choose one)' })));
+    kind.value = now || '';
+    rows.push(field(id, sec.categoryLabel, kind));
+  }
+  for (const f of sec.fields) {
+    const id = sec.prefix + '-' + f.name;
+    let el;
+    if (f.multi) {
+      el = h('textarea', { id, rows: '3' });
+      el.value = v[f.name] || '';
+    } else if (f.secret) {
+      // Masked while editing too, like the card, until "Show" is pressed.
+      el = h('input', { type: 'password', id, value: v[f.name] || '', autocomplete: 'off', spellcheck: 'false' });
+      const btn = h('button', { type: 'button', class: 'small', id: id + '-show', 'aria-controls': id, text: 'Show' });
+      btn.addEventListener('click', () => {
+        const showing = el.type === 'text';
+        el.type = showing ? 'password' : 'text';
+        btn.textContent = showing ? 'Show' : 'Hide';
+      });
+      inputs[f.name] = el;
+      rows.push(field(id, f.label, h('span', { class: 'secret-input' }, el, ' ', btn)));
+      continue;
+    } else {
+      el = h('input', { type: f.type || 'text', id, value: v[f.name] || '', autocomplete: 'off' });
+    }
+    inputs[f.name] = el;
+    rows.push(field(id, f.label, el));
+  }
+  const titleField = sec.fields[0];
+  const err = h('p', { class: 'error', role: 'alert', id: sec.prefix + '-error' });
+  const form = h('form', { class: sec.key + '-form card-form', novalidate: true, 'aria-label': c ? sec.editForm : sec.addForm },
+    rows,
+    err,
+    h('div', { class: 'actions' },
+      h('button', { type: 'submit', id: sec.prefix + '-done', class: 'primary', text: c ? 'Done' : 'Add to the list' }),
+      h('button', { type: 'button', id: sec.prefix + '-cancel', onclick: () => stopEdit(c ? 'edit-' + c.id : sec.addId), text: 'Cancel' })));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const rec = Object.assign({}, c || {}, { id: c ? c.id : newId() });
+    if (kind) rec.category = kind.value;
+    // A secret is kept exactly as typed: a space can be part of a password.
+    for (const f of sec.fields) rec[f.name] = f.secret ? inputs[f.name].value : inputs[f.name].value.trim();
+    if (sec.files && !c) Object.assign(rec, { type: '', size: 0, added: '' });
+    if (!rec[titleField.name]) { err.textContent = 'Please fill in "' + titleField.label + '".'; inputs[titleField.name].focus(); return; }
+    clearNone(rowId(sec.key, sec.categories ? rec.category : null)); // written down now, so no longer "none"
+    if (c) S.data[sec.key] = S.data[sec.key].map((x) => (x.id === c.id ? rec : x));
+    else S.data[sec.key].push(rec);
+    markDirty();
+    stopEdit('edit-' + rec.id);
+  });
+  return form;
+}
+
+function deleteCard(sec, id) {
+  S.data[sec.key] = S.data[sec.key].filter((x) => x.id !== id);
+  if (sec.files) S.files.delete(id);
+  S.confirmDelete = null;
+  markDirty();
+  renderMain(sec.addId);
+}
+
+// ---- Print everything: a warning first, then the browser's print box. What is printed is the
+// whole notebook, passwords included (the sheet is only shown on paper, not on screen), with
+// the kinds the owner marked "none", and the executor's first steps with their ticks.
+// Pictures are printed; other documents are listed by name, with where the original is kept.
+// The pictures' addresses go into urls; the caller hands them to S.urls once the sheet is on
+// screen (show() lets go of every address made before it).
+function printSheet(urls) {
+  const d = S.data;
+  const part = (id, title, ...kids) => h('section', { class: 'print-section', id: 'print-' + id }, h('h2', { text: title }), kids);
+  const words = (v) => (v ? h('p', { class: 'pre', text: v }) : h('p', { class: 'hint', text: 'Nothing written.' }));
+  const none = new Set(d.none);
+  const noneLine = (sec) => {
+    const marks = sec.categories ? sec.categories.filter((c) => none.has(rowId(sec.key, c)) && !d[sec.key].some((x) => x.category === c))
+      : (none.has(rowId(sec.key)) && !d[sec.key].length ? ['none at all'] : []);
+    return marks.length ? h('p', { class: 'print-none', text: 'Marked "none" by the owner: ' + marks.join(', ') + '.' }) : null;
+  };
+  const docBits = (a) => {
+    const bytes = S.files.get(a.id);
+    const where = h('p', { class: 'pre' }, 'Where the original is kept: ', a.where || 'not written down.');
+    if (!bytes) return [where, h('p', { class: 'hint', text: 'No copy attached.' })];
+    if (!isPrintableImage(a)) return [where, h('p', { class: 'hint', text: 'Not printed here. Open the notebook on a computer to see this document.' })];
+    const url = URL.createObjectURL(new Blob([bytes], { type: a.type }));
+    urls.push(url);
+    return [where, h('img', { src: url, alt: a.name, class: 'print-image' })];
+  };
+  const cardsOf = (sec) => [
+    d[sec.key].length
+      ? h('ul', { class: 'cards' }, d[sec.key].map((c) => h('li', { class: 'card' + (sec.files ? ' print-doc' : '') },
+        h('h3', { text: c[sec.fields[0].name] || sec.untitled }),
+        sec.categories && c.category ? h('p', null, sec.categoryLabel + ': ' + c.category) : null,
+        sec.fields.slice(1).filter((f) => c[f.name] && !(sec.files && f.name === 'where')).map((f) => h('p', { class: f.multi ? 'pre' : null }, f.short + ': ', c[f.name])),
+        sec.files ? docBits(c) : null)))
+      : h('p', { class: 'hint', text: 'Nothing in this part.' }),
+    noneLine(sec)];
+  const ticked = new Set(d.steps);
+  return h('div', { class: 'print-sheet print-all print-only', id: 'print-sheet' },
+    h('p', { class: 'keep', text: 'Just In Case: the whole notebook, printed on ' + today() + '.' }),
+    h('p', { text: 'This paper shows passwords and account numbers. Keep it as safe as the will, and shred it when a newer copy replaces it.' }),
+    ALL_PARTS.map((p) => (p.text
+      ? part(p.key, p.title, words(d[p.key]), none.has(rowId(p.key)) && !d[p.key] ? h('p', { class: 'print-none', text: 'Marked "none" by the owner.' }) : null)
+      : part(p.key, p.title, cardsOf(p.section)))),
+    part('steps', 'The executor\'s first steps',
+      h('p', { text: STEPS_NOTE }),
+      h('ol', { class: 'print-steps' }, STEPS.map((s, i) => h('li', { text: (ticked.has(i + 1) ? '[x] ' : '[ ] ') + s })))));
+}
+
+function renderPrint() {
+  if (!S.session || S.busy) return;
+  S.editing = null; S.confirmDelete = null; S.preset = null;
+  const urls = [];
+  const sheet = printSheet(urls);
+  show(
+    h('div', { class: 'no-print' },
+      h('h1', { text: 'Print everything' }),
+      h('div', { class: 'notice', id: 'print-warning' },
+        h('p', { class: 'keep', text: 'The paper will show every password, account number and note in this notebook.' }),
+        h('p', { text: 'Anyone who finds the paper can read them and get into the accounts. Keep it as safe as the will, and shred an old copy when you print a new one.' }),
+        h('p', { text: 'Attached pictures are printed. Other documents, such as PDF files, are listed by name with where the original is kept.' })),
+      h('div', { class: 'actions' },
+        h('button', { type: 'button', id: 'print-go', class: 'primary', onclick: () => window.print(), text: 'Print now' }),
+        h('button', { type: 'button', id: 'print-back', onclick: () => renderMain('print-all'), text: 'Back to the notebook' }))),
+    sheet);
+  S.urls.push(...urls);
+}
+
+// A file chosen in the file box: a copy for the document whose "Attach a copy" was pressed, or
+// else a new document named after the file.
+async function onAttach(e) {
+  const f = e.target.files[0];
+  e.target.value = '';
+  const target = S.attachTo;
+  S.attachTo = null;
+  if (!f || !S.session || S.busy) return;
+  await held(async () => {
+    const bytes = new Uint8Array(await f.arrayBuffer());
+    const meta = { type: f.type || '', size: bytes.length, added: today() };
+    const doc = target ? S.data.attachments.find((a) => a.id === target && !S.files.has(a.id)) : null;
+    let focus = 'attach';
+    if (doc) {
+      S.files.set(doc.id, bytes);
+      S.data.attachments = S.data.attachments.map((a) => (a.id === doc.id ? Object.assign({}, a, meta) : a));
+      focus = 'open-' + doc.id;
+    } else {
+      const id = newId();
+      S.files.set(id, bytes);
+      S.data.attachments.push(Object.assign({ id, category: '', name: f.name, where: '', notes: '' }, meta));
+    }
+    markDirty();
+    S.notice = null;
+    renderMain(focus);
+  });
+}
+
+function currentPayload() {
+  const files = S.data.attachments.filter((a) => S.files.has(a.id)).map((a) => ({ id: a.id, bytes: S.files.get(a.id) }));
+  return encodePayload(S.data, files);
+}
+
+async function doSave() {
+  if (!S.session || S.busy) return;
+  const btn = document.getElementById('save');
+  if (btn) btn.disabled = true;
+  await held(async () => {
+    try {
+      const text = await sealVault(S.session, currentPayload());
+      const r = await S.store.save(text, S.session.header.vaultId);
+      if (r.route === 'cancelled') { S.notice = 'Nothing was saved.'; renderMain('save'); return; }
+      S.vaultText = text;
+      S.dirty = false;
+      S.changeNote = null; S.changeNotice = null; // nothing said about an earlier change outlives a Save
+      if (r.route === 'direct') {
+        S.lastSave = 'Saved to "' + r.name + '" at ' + timeNow() + '.';
+        S.notice = null;
+      } else {
+        S.lastSave = 'Saved a new copy to your Downloads folder at ' + timeNow() + '.';
+        S.notice = 'Your browser has put a new copy named "' + S.store.fileName + '" in your Downloads folder. (It may add a number, like "' +
+          S.store.fileName.replace(/(\.[a-z]+)$/, ' (1)$1') + '".)\nCopy it onto the flash drive in place of the old one. Until you do, the flash drive still has the old copy.';
+      }
+      renderMain('save');
+    } catch (ex) {
+      S.notice = (ex instanceof StoreError) ? ex.message : 'Saving did not work. Nothing was changed on the flash drive.';
+      renderMain('save');
+    }
+  });
+}
+
+async function doBackup() {
+  if (!S.session || S.busy) return;
+  await held(async () => {
+    const text = await sealVault(S.session, currentPayload());
+    const name = S.store.backup(text, today());
+    S.notice = 'A backup copy named "' + name + '" is in your Downloads folder. Copy it onto a second flash drive and keep that drive in another place. It unlocks with the same password or recovery key.';
+    renderMain('backup');
+  });
+}
+
+function renderChangePassword() {
+  if (!S.session) return;
+  if (S.dirty) { S.notice = SAVE_FIRST; renderMain('save'); return; }
+  const pw1 = h('input', { type: 'password', id: 'new-pw1', autocomplete: 'new-password' });
+  const pw2 = h('input', { type: 'password', id: 'new-pw2', autocomplete: 'new-password' });
+  const hint = h('p', { class: 'hint', 'aria-live': 'polite', text: passwordHint('').text });
+  const err = h('p', { class: 'error', role: 'alert', id: 'change-error' });
+  pw1.addEventListener('input', () => { hint.textContent = passwordHint(pw1.value).text; err.textContent = ''; });
+  pw2.addEventListener('input', () => { err.textContent = ''; });
+  const btn = h('button', { type: 'submit', id: 'change-do', class: 'primary', text: 'Change password' });
+  const form = h('form', { novalidate: true },
+    field('new-pw1', 'New password', pw1), hint,
+    field('new-pw2', 'Type the new password again', pw2), err,
+    h('div', { class: 'actions' }, btn, h('button', { type: 'button', onclick: () => renderMain('change-pw'), text: 'Cancel' })));
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    if (S.busy) return;
+    const a = pw1.value, b = pw2.value;
+    const rule = passwordHint(a);
+    if (!rule.ok) { err.textContent = rule.text; pw1.focus(); return; }
+    if (a !== b) { err.textContent = 'The two passwords are not the same. Please type them again.'; pw2.value = ''; pw2.focus(); return; }
+    pw1.value = ''; pw2.value = '';
+    btn.disabled = true;
+    err.textContent = '';
+    hint.textContent = 'Changing the password. This takes a few seconds.';
+    await held(async () => {
+      try {
+        const { session, recoveryKey } = await rekeyVault(S.session, a);
+        renderRecoveryKey(recoveryKey, session); // a lock asked for meanwhile comes now, and drops the change
+      } catch (ex) {
+        btn.disabled = false;
+        err.textContent = ex instanceof VaultError ? ex.message : 'Something went wrong. Nothing was changed.';
+      }
+    });
+  });
+  show(h('h1', { text: 'Change password' }),
+    h('p', { text: 'Choosing a new password also makes a new recovery key, which you print next. Then the notebook is saved straight away with the new password. Until that save, the old password and the old recovery key page still work.' }), form);
+  pw1.focus();
+}
+
+// ---------------------------------------------------------------------------
+// Locking: by hand, after 5 minutes untouched, and when the page is hidden.
+function startIdle() {
+  clearTimeout(S.idleTimer);
+  S.idleTimer = setTimeout(() => lock('idle'), IDLE_SECONDS * 1000);
+}
+
+// With nothing unlocked, idle time still empties any password or recovery-key box on
+// screen (unlock, first run), so nothing typed is left for the next person to see.
+const SECRET_FIELDS = ['pw1', 'pw2', 'unlock-pw', 'unlock-key', 'new-pw1', 'new-pw2'];
+function clearSecretFields() {
+  for (const id of SECRET_FIELDS) {
+    const el = document.getElementById(id);
+    if (el && el.value) { el.value = ''; el.dispatchEvent(new Event('input')); }
+  }
+}
+function startFormIdle() {
+  clearTimeout(S.formIdleTimer);
+  S.formIdleTimer = setTimeout(clearSecretFields, IDLE_SECONDS * 1000);
+}
+
+function onActivity() { if (S.session) startIdle(); else startFormIdle(); }
+
+async function lock(reason) {
+  // While the page waits on something, the lock is held back and runs once the wait is over
+  // (held()). So no unlock form is ever shown while a save, a seal or an unlock is in flight.
+  if (S.busy) { S.lockAsked = S.lockAsked || reason; return; }
+  if (!S.session) return;
+  const session = S.session;
+  const wasDirty = S.dirty, data = S.data, files0 = S.files, rk = S.rkPending;
+  const dirty = S.dirty || !!S.rkPending;
+  // A message about a password change still on screen is said again on the lock screen and after
+  // unlocking. A change not yet saved is dropped: the notebook keeps its old password and old
+  // recovery key. (A change cannot be in the middle of its save here: that is a held wait.)
+  let note = null;
+  if (S.notice && S.notice === S.changeNotice) note = { before: S.notice === CHANGE_DONE ? CHANGE_DONE_LOCKED : null, after: S.notice };
+  if (S.change) {
+    const c = S.change;
+    S.change = null;
+    if (c.stage === 'key') note = { before: null, after: changeVoid('The page locked before the new password was saved.') };
+    else if (c.stage === 'confirm') note = { before: CHANGE_UNSURE, after: CHANGE_UNSURE };
+  }
+  if (note) S.changeNote = note;
+  S.changeNotice = null;
+  S.pendingFailed = false;
+  let payload = null;
+  if (dirty) {
+    // A recovery key not yet confirmed as printed is carried inside the locked copy
+    // (never into a saved file), so it can be shown again after unlocking.
+    const files = S.data.attachments.filter((a) => S.files.has(a.id)).map((a) => ({ id: a.id, bytes: S.files.get(a.id) }));
+    payload = encodePayload(S.rkPending ? Object.assign({}, S.data, { _rk: S.rkPending }) : S.data, files);
+  }
+  // Clear the screen and the unlocked state at once, before anything else.
+  APP.replaceChildren();
+  for (const u of S.urls) URL.revokeObjectURL(u);
+  S.urls = [];
+  S.session = null; S.data = null; S.files = null; S.dirty = false; S.editing = null; S.confirmDelete = null; S.notice = null; S.rkPending = null; S.query = '';
+  S.page = 'notebook'; S.preset = null; S.attachTo = null;
+  clearTimeout(S.idleTimer);
+  const msg = reason === 'idle' ? 'Locked because nothing was touched for 5 minutes.'
+    : reason === 'hidden' ? 'Locked because the page was hidden or another window was brought to the front.'
+      : 'Locked.';
+  if (dirty) {
+    // Until the seal is done the unsaved changes exist nowhere else: it is a held wait, so
+    // beforeunload warns.
+    try {
+      S.pendingText = await held(() => sealVault(session, payload));
+    } catch (ex) {
+      // Could not seal: put the unlocked state back rather than lose the changes.
+      payload.fill(0);
+      S.session = session; S.data = data; S.files = files0; S.dirty = wasDirty;
+      S.changeNote = null;
+      S.notice = 'The page could not lock your unsaved changes away, so it stayed unlocked. Press Save, then Lock.';
+      startIdle();
+      if (rk) renderRecoveryKey(rk); else renderMain('save');
+      return;
+    }
+    payload.fill(0);
+  }
+  session.dataKey = null; session.unlockKek = null;
+  if (S.vaultText === null && S.pendingText === null) { renderStart(); return; }
+  renderUnlock(msg);
+}
+
+for (const ev of ['keydown', 'pointerdown', 'pointermove', 'wheel', 'touchstart', 'input']) {
+  document.addEventListener(ev, onActivity, { passive: true, capture: true });
+}
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') lock('hidden'); });
+window.addEventListener('pagehide', () => lock('hidden'));
+window.addEventListener('beforeunload', (e) => {
+  // busy: any save, seal, unlock or file read in flight (one flag for all of them).
+  if (S.dirty || S.pendingText || S.busy || S.change) { e.preventDefault(); e.returnValue = ''; }
+});
+
+// ---------------------------------------------------------------------------
+// Start-up.
+(function start() {
+  const embedded = embeddedVaultText();
+  if (embedded) {
+    S.vaultText = embedded;
+    renderUnlock();
+  } else {
+    renderStart();
+  }
+})();
+
+})();
+</script>
+</body>
+</html>

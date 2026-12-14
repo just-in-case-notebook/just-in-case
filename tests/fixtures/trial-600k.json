@@ -1,0 +1,8 @@
+{
+  "madeBy": "just-in-case trial 17b3b54 / main 73337f5, src/core.js",
+  "note": "A made-up test notebook made with the trial's own code at its default 600,000 iterations. Password and recovery key are throwaway test values for this fixture only.",
+  "password": "correct horse battery staple",
+  "recoveryKey": "DWF6 7PFM X663 5DDX V3T5 A5RR Y8BF",
+  "iterations": 600000,
+  "text": "{\"content\":{\"ct\":\"gwf/7DT5Z9/dwus8irWkCo7iKJOAb+wgdEfOb30RFN9upVzVp/HKPxIhANj56zmhV1CvQgjxDW1v+Um6Ctbhcb9oztSTpJg/DqsG58GvNp+VOcAlSa+EtmXYupB3mihnhYtduws0baePWQpBjTEWq9w1oA7AqqXyh6wQX6fwjPaksynogWEErP8drZUmLwPt8sIDKJaPuRnOmWs=\",\"nonce\":\"iKsG6yDURELUtcyO\"},\"format\":\"just-in-case-vault\",\"kdf\":{\"password\":{\"iterations\":600000,\"name\":\"PBKDF2-SHA-256\",\"salt\":\"9fXceu/HhWssdUhL2jzk/g==\"},\"recovery\":{\"name\":\"HKDF-SHA-256\",\"salt\":\"BeRU2f2e4FqMLfGOovA7ww==\"}},\"vaultId\":\"x5TYarBUxQT6kxbgFluTog==\",\"version\":1,\"wraps\":{\"password\":{\"ct\":\"SEuCjFHjENMeAUZBtU4S5SrmwfVZ7Hfb4hxyWJDgsbz+SFtRM8oMF5izZ1GLKHbW\",\"nonce\":\"N/j9a2K6IH0Jv63q\"},\"recovery\":{\"ct\":\"aV+JBNYjYhbOJMLK9v4qkJTCeRhY/uAgmWWrS7+7lqryFsuAq/rygBiC02mbrJXu\",\"nonce\":\"L61Im2pP/XxPt1T9\"}}}"
+}

@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How the lock works in plain words, what it protects against, what it cannot do, where to keep the drive, the key and the paper, and how to check your download.">
+<title>Keeping it safe | Just In Case</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="page">
+<header class="top">
+<p class="brand"><a href="index.html">Just In Case</a></p>
+<nav aria-label="Main">
+<ul class="nav">
+<li><a href="index.html">Home</a></li>
+<li><a href="start.html">Getting started</a></li>
+<li><a href="safe.html" aria-current="page">Keeping it safe</a></li>
+<li><a href="privacy.html">Privacy</a></li>
+</ul>
+</nav>
+</header>
+<main id="main" tabindex="-1">
+<h1>Keeping it safe</h1>
+<p class="lead">The lock keeps a stranger who finds the flash drive from reading your notebook. It does not protect you from a computer that is already infected, from a look-alike copy of the page, or from a weak password. Read the limits below before you put anything private in it.</p>
+
+<ul class="toc">
+<li><a href="#lock">How the lock works</a></li>
+<li><a href="#cannot">What it cannot do</a></li>
+<li><a href="#inner">The inner lock</a></li>
+<li><a href="#copies">Copies on a computer or in the cloud</a></li>
+<li><a href="#paper">The paper copy</a></li>
+<li><a href="#where">Where to keep things</a></li>
+<li><a href="#check">Check your download</a></li>
+<li><a href="#report">Report a problem</a></li>
+</ul>
+
+<h2 id="lock">How the lock works</h2>
+<p>When you make a notebook, the page makes a long random number, the data key. Everything you write is locked with it. The data key is then locked twice and both copies are kept in the file: once with a key made from your password, and once with a key made from the recovery key. Either one opens the notebook.</p>
+<p>Every guess at your password is made slow on purpose: a normal computer takes a noticeable part of a second for each try. That makes a thief's guessing costly. It does not make a short or common password safe. A thief with a stolen copy has unlimited time, and common passwords fall quickly whatever the slow step costs. That is why the notebook refuses short and common passwords.</p>
+<p>A notebook made with a newer copy also makes every guess need a large amount of memory, which makes guessing on graphics cards and special machines far more costly. A notebook made with an older copy keeps its older lock until you use "Change password".</p>
+<p>Every save locks the contents afresh. If anyone changes a single character of the locked notebook inside the file, it will not open. It will say it is damaged instead of showing wrong contents. That check covers the notebook, not the page around it: see "A swapped look-alike page" below.</p>
+<p>The recovery key is a long random code, so it does not need the slow step. It is a full key: anyone who holds it can open the notebook without the password.</p>
+<p>When you change your password, the notebook makes all-new keys, including a new recovery key to print. Nothing saved after the change opens with the old password or the old recovery key.</p>
+
+<h2 id="cannot">What it cannot do</h2>
+<p>A web page has limits no lock can remove. Here they are, all of them, in plain words.</p>
+<ul>
+<li><strong>A computer that is already infected.</strong> A virus, a program that records keystrokes, a screen recorder or a harmful browser add-on can see your password and your notebook while you use it. Nothing in a web page can stop that. Use a computer you trust.</li>
+<li><strong>A swapped look-alike page.</strong> The lock protects what is written in the notebook. It cannot vouch for the page that asks for the password. Someone who can write to your flash drive, or who hands you a look-alike file, can replace the page with one that looks the same and keeps your password when you type it. Whoever holds the drive holds that power. Keep it where the will is kept, and only ever get a blank copy from this project's own site.</li>
+<li><strong>Old copies after a password change.</strong> A copy saved before you changed the password still opens with the old password and the old recovery key, forever. Only replacing or destroying old copies helps. The notebook reminds you when you change the password.</li>
+<li><strong>The browser offering to remember the password.</strong> If it saves the password, anyone who uses that browser may be able to fill it in. Answer "Never" when it offers, and do not let a browser or a password manager store this password on a shared computer.</li>
+<li><strong>Cloud spell check.</strong> Some browsers send what you type to a company's servers to check spelling. The notebook asks the browser not to check spelling anywhere on its pages. Browsers are free to ignore that, so also turn off any "enhanced" or cloud spell check in your browser's settings.</li>
+<li><strong>The recovery key is a full key.</strong> Anyone who finds the printed key together with the drive can read everything. Keep them apart.</li>
+<li><strong>Copies you make yourself.</strong> "Save a copy to this computer" on an attached document puts an unlocked copy in Downloads. Printing goes through the computer's print queue, and a paper copy printed "with everything" puts every password and account number on paper. The notebook says so before each of these.</li>
+<li><strong>Memory that is not wiped.</strong> A web page cannot clear a computer's memory. What you opened may stay in memory until it is reused, and may be written to disk by the computer or into a crash report. Locking the notebook hides the contents from the page. It does not erase them from the computer.</li>
+<li><strong>The browser itself.</strong> The lock relies on the browser's own security features working correctly.</li>
+<li><strong>A guessable password.</strong> A password that is personal but guessable, such as a name and a year, can still fall to a determined thief with a copy of the file. Use unrelated words.</li>
+<li><strong>Losing both secrets.</strong> If the password and the recovery key are both lost, no one can help. That is by design.</li>
+</ul>
+<p>Nobody outside the project has audited this lock. It was reviewed by automated reviewers and checked by its own tests. The design is written down in the code repository, so a security expert can check it.</p>
+
+<h2 id="inner">The inner lock for sensitive entries</h2>
+<p>Passwords, second sign-in steps, account and policy numbers, keys or access, the Social Security number and attached copies of documents are kept behind a second lock. Opening the notebook does not open them. Typing your password or recovery key again does. There is nothing extra to remember.</p>
+<p>Against someone with a stolen copy of the file, both locks are only as strong as the one password. The inner lock protects you from someone looking over your shoulder at the open notebook, and it means looking up a phone number never puts a password on the screen.</p>
+
+<h2 id="copies">Copies on a computer or in cloud storage</h2>
+<p>A copy of the notebook file on a computer, or in cloud storage such as a synced folder, is only as safe as the password. Treat it as being in a stranger's hands, with all the time in the world. The only thing between them and your notebook is how many passwords they can try.</p>
+<p>So keep the notebook on the flash drive, and keep any backup on a second flash drive. If you do keep a copy on a computer or in the cloud, use a long password of unrelated words.</p>
+
+<h2 id="paper">The paper copy</h2>
+<p>The notebook can print a paper copy. Before it prints, it asks whether to leave out passwords and numbers. Paper helps when the notebook cannot be opened, for example if no one has a computer to hand. It also has risks, because paper has no lock.</p>
+<ul>
+<li><strong>Print without passwords and numbers.</strong> This is the choice the notebook recommends, and it needs no second step. Keep that paper with the will. It still shows names, phone numbers and which bank you use, so keep it private.</li>
+<li><strong>If you print with passwords,</strong> keep the paper in a safe or with your lawyer, not in a drawer. Anyone who finds it can use every password on it.</li>
+<li><strong>Shared printers</strong> keep a queue, may keep a copy of what they print, and leave pages in the tray. Print on your own printer, and take the pages when they come out.</li>
+<li><strong>"Save as PDF" makes an unlocked file</strong> on the computer, with everything in it in plain text. Delete it when you are done, and empty the recycle bin or trash.</li>
+<li><strong>Reprint and shred.</strong> A paper copy goes out of date the day you change something. The notebook is the up-to-date copy. When you reprint, shred the old paper.</li>
+</ul>
+<p>The notebook also has a part called "Keeping it safe" that says the same in short, so the advice is with the notebook.</p>
+
+<h2 id="where">Where to keep things</h2>
+<p>There are up to three things to keep. The one rule that matters most: never keep the recovery key in the same place as the flash drive. Whoever finds both can open the notebook.</p>
+<ol>
+<li><strong>The flash drive</strong> holds the locked notebook. Keep it where it is safe from fire and theft, such as a home safe.</li>
+<li><strong>The recovery key</strong> is printed on paper. Keep it with the will and the power of attorney papers, or with your lawyer.</li>
+<li><strong>The paper copy</strong>, if you print one, is kept with the will (without passwords) or in a safe (with them).</li>
+</ol>
+<p>Tell your executor where each one is. A short letter works. Do not write the password in the letter.</p>
+
+<h2 id="check">Check your download</h2>
+<p>The fingerprint on the <a href="index.html#download">home page</a> is a SHA-256 hash of the blank notebook file. If your copy gives the same fingerprint, it is the same file. If it does not, download it again.</p>
+<h3 id="check-mac">On a Mac</h3>
+<ol>
+<li>Open the Terminal program.</li>
+<li>Type <code>shasum -a 256 </code> (with a space at the end), drag the downloaded file into the window, and press Return.</li>
+<li>Compare the long code it prints with the fingerprint on the home page.</li>
+</ol>
+<h3 id="check-windows">On Windows</h3>
+<ol>
+<li>Open the Command Prompt.</li>
+<li>Type <code>certutil -hashfile "C:\Users\YourName\Downloads\Just In Case (blank copy).html" SHA256</code>, using the real path of the file, and press Enter.</li>
+<li>Compare the long code it prints with the fingerprint on the home page.</li>
+</ol>
+<div class="notice">
+<p><strong>What this check cannot tell you.</strong> The fingerprint is shown on this same site. It catches a download that was damaged on the way. It does not catch a site that someone has taken over, because they could change the fingerprint too. Someone who knows how can build the blank copy from the published code with Node, and compare.</p>
+</div>
+
+<h2 id="report">Report a security problem</h2>
+<p>If you find a way into a locked notebook, or a mistake in what this site says, please tell the project privately first. Use the Security tab of the code repository on GitHub, and choose to report a vulnerability. That opens a private advisory that only the maintainers can see.</p>
+<p><a href="https://github.com/just-in-case-notebook/just-in-case/security">Open the repository's Security tab</a></p>
+<p>Do not put real passwords, recovery keys or personal details in a report. Use made-up examples.</p>
+</main>
+<footer class="foot">
+<p>Just In Case is free and open source under the MIT licence. This copy of the site is dated December 13, 2026.</p>
+<ul>
+<li><a href="privacy.html">Privacy</a></li>
+<li><a href="https://github.com/just-in-case-notebook/just-in-case">Source code on GitHub</a></li>
+<li><a href="https://github.com/just-in-case-notebook/just-in-case/security">Report a security problem</a></li>
+</ul>
+</footer>
+</div>
+</body>
+</html>
+

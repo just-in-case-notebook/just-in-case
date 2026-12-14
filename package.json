@@ -1,0 +1,10 @@
+{
+  "name": "just-in-case",
+  "private": true,
+  "type": "module",
+  "description": "A locked notebook on a flash drive. No dependencies.",
+  "scripts": {
+    "build": "node tools/build.mjs",
+    "test": "node --test tests/"
+  }
+}
